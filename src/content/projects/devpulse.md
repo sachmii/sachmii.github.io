@@ -9,6 +9,8 @@ status: completed
 kind: engineering
 order: 4
 tools: [React, Spring Boot, FastAPI, Docker, Kubernetes, Azure, GitHub Actions]
+cover: ../../assets/devpulse-dashboard.png
+coverAlt: "DevPulse dashboard: incoming system logs on the left, the AI insights panel on the right."
 links:
   - { label: "Code on GitHub", url: "https://github.com/AET-DevOps26/team-setops" }
 ---

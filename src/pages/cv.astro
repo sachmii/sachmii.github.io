@@ -1,0 +1,394 @@
+---
+// The CV, built from the same content as the rest of the site (timeline,
+// projects), styled for A4. `npm run cv` prints this page to public/cv.pdf.
+// Only edit the skills list here; everything else comes from src/content and
+// src/data, so the CV never disagrees with the website.
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import { site } from '../site.config';
+import { getProjects, getTimeline, period } from '../scripts/content';
+
+const timeline = await getTimeline();
+const education = timeline.filter((t) => t.data.kind === 'education');
+const work = timeline.filter((t) => t.data.kind === 'work');
+const teaching = timeline.filter((t) => t.data.kind === 'teaching');
+
+const projects = await getProjects();
+// "My role" paragraph from each project page, so roles are worded the same.
+const roleOf = (body = '') =>
+  (body.split(/^## My role\s*$/m)[1] ?? '').split(/^## /m)[0].replace(/\s+/g, ' ').trim();
+const firstSentence = (t: string) => (t.match(/^.*?\.(?=\s|$)/)?.[0] ?? t).trim();
+const research = projects.filter((p) => p.data.kind === 'research');
+const engineering = projects.filter((p) => p.data.kind === 'engineering');
+
+const skills = [
+  ['AI / ML', 'Python, PyTorch, Hugging Face Transformers, openSMILE, wav2vec 2.0, scikit-learn'],
+  ['Systems', 'CARLA, vEDGAR, Autoware, ROS 2, Docker, Kubernetes, Azure, GitHub Actions'],
+  ['Programming', 'Java, C/C++, C#, SQL, JavaScript/TypeScript'],
+  ['Languages', 'German and Romanian (native), English (advanced)'],
+];
+
+const email = `${site.email.user}@${site.email.domain}`;
+const web = Astro.site ? new URL(Astro.site).host : '';
+const when = (t: (typeof timeline)[number]) => {
+  const p = period(t.data.start, t.data.end, t.data.expected);
+  return p.upcoming ? `${p.text} (upcoming)` : p.text;
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CV · {site.name}</title>
+    <meta name="description" content={`Curriculum vitae of ${site.name}.`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <nav class="bar" aria-label="CV">
+      <a href="/">← Back to the website</a>
+      <a href={`/${site.cvFile}`} download>Download PDF</a>
+    </nav>
+
+    <main class="sheet">
+      <header class="head">
+        <div>
+          <h1>{site.name}</h1>
+          <p class="tag">M.Sc. Computer Science, TU Munich · AI and autonomous systems</p>
+        </div>
+        <ul class="contact">
+          <li><a href={`mailto:${email}`}>{email}</a></li>
+          <li><a href={`https://${web}`}>{web}</a></li>
+          <li><a href={site.links.linkedin}>linkedin.com/in/semi-w-148408402</a></li>
+          <li><a href={site.links.github}>github.com/sachmii</a></li>
+        </ul>
+      </header>
+
+      <section>
+        <h2>Education</h2>
+        {
+          education.map((t) => (
+            <article class="item">
+              <div class="row">
+                <h3>
+                  {t.data.title} <span>· {t.data.org}</span>
+                </h3>
+                <p class="when">{when(t)}</p>
+              </div>
+              <ul>
+                {t.data.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Research projects</h2>
+        {
+          research.map((p) => (
+            <article class="item">
+              <div class="row">
+                <h3>{p.data.title}</h3>
+                <p class="when">{p.data.period}</p>
+              </div>
+              <p class="ctx">{p.data.context}</p>
+              <p>{p.data.summary}</p>
+              {roleOf(p.body) && (
+                <p>
+                  <em>My role:</em> {roleOf(p.body)}
+                </p>
+              )}
+              <p class="tools">{p.data.tools.join(' · ')}</p>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {
+          work.map((t) => (
+            <article class="item">
+              <div class="row">
+                <h3>
+                  {t.data.title} <span>· {t.data.org}{t.data.place && `, ${t.data.place}`}</span>
+                </h3>
+                <p class="when">{when(t)}</p>
+              </div>
+              {t.data.points.length > 0 && (
+                <ul>
+                  {t.data.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Engineering projects</h2>
+        {
+          engineering.map((p) => (
+            <article class="item">
+              <div class="row">
+                <h3>
+                  {p.data.title} <span>· {p.data.context}</span>
+                </h3>
+                <p class="when">{p.data.period}</p>
+              </div>
+              <p>
+                {firstSentence(p.data.summary)} {roleOf(p.body)}
+              </p>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Teaching</h2>
+        {
+          teaching.map((t) => (
+            <article class="item">
+              <div class="row">
+                <h3>
+                  {t.data.title} <span>· {t.data.org}</span>
+                </h3>
+                <p class="when">{when(t)}</p>
+              </div>
+              <ul>
+                {t.data.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="skills">
+          {
+            skills.map(([k, v]) => (
+              <>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </>
+            ))
+          }
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --paper: #f4efe6;
+    --sheet: #fffdf8;
+    --ink: #1b1a17;
+    --ink-2: #3d3a34;
+    --muted: #6b655b;
+    --rule: #ddd5c6;
+    --accent: #b23c0b;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink-2);
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.45;
+  }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    max-width: 210mm;
+    margin: 1.5rem auto 0.75rem;
+    padding: 0 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .bar a:hover {
+    text-decoration: underline;
+  }
+  .sheet {
+    max-width: 210mm;
+    margin: 0 auto 3rem;
+    padding: 14mm 16mm;
+    background: var(--sheet);
+    box-shadow: 0 20px 50px -30px rgb(0 0 0 / 0.35);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    align-items: flex-end;
+    padding-bottom: 4mm;
+    border-bottom: 2px solid var(--ink);
+  }
+  h1 {
+    font-family: 'Fraunces Variable', Georgia, serif;
+    font-weight: 450;
+    font-size: 26pt;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 2mm;
+  }
+  .tag {
+    margin: 0;
+    font-family: 'Fraunces Variable', Georgia, serif;
+    font-style: italic;
+    font-size: 11pt;
+    color: var(--accent);
+  }
+  .contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.8pt;
+    line-height: 1.6;
+  }
+  section {
+    margin-top: 5mm;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 2.5mm;
+    margin: 0 0 2mm;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    font-size: 8pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h2::before {
+    content: '';
+    width: 6mm;
+    height: 1.5px;
+    background: var(--accent);
+  }
+  h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .item {
+    margin-bottom: 3mm;
+    break-inside: avoid;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+  }
+  h3 {
+    margin: 0;
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  h3 span {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .when {
+    margin: 0;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.8pt;
+    color: var(--muted);
+  }
+  .ctx {
+    margin: 0.3mm 0 0.8mm;
+    color: var(--muted);
+    font-size: 8.6pt;
+  }
+  .item p {
+    margin: 0.6mm 0;
+  }
+  .item ul {
+    margin: 0.8mm 0 0;
+    padding-left: 4mm;
+  }
+  .item li {
+    margin-bottom: 0.4mm;
+  }
+  em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .tools {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.6pt;
+    color: var(--muted);
+  }
+  .skills {
+    display: grid;
+    grid-template-columns: 24mm 1fr;
+    gap: 1mm 4mm;
+    margin: 0;
+  }
+  .skills dt {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .skills dd {
+    margin: 0;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm 15mm;
+  }
+  @media print {
+    body {
+      background: #fff;
+    }
+    .bar {
+      display: none;
+    }
+    .sheet {
+      margin: 0;
+      padding: 0;
+      max-width: none;
+      box-shadow: none;
+      background: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .sheet {
+      padding: 1.25rem;
+    }
+    .head,
+    .row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .contact {
+      text-align: left;
+    }
+  }
+</style>

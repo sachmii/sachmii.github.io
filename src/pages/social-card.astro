@@ -1,0 +1,165 @@
+---
+// The 1200 × 630 preview image that LinkedIn, Slack etc. show for the site.
+// `npm run export` screenshots this page to public/og.png. Not linked anywhere.
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import { site } from '../site.config';
+import { VIEW, LANE, offsetLine, polyline, toXY, headingAt, lidarPoints } from '../scripts/road';
+
+const half = LANE / 2;
+const carS = 300;
+const carD = 9;
+const driven = Array.from({ length: 40 }, (_, i) => {
+  const f = i / 39;
+  return { s: 60 + f * (carS - 60), d: carD * f * f };
+});
+const planned = Array.from({ length: 9 }, (_, k) => ({ s: carS + k * 16, d: carD + k * 1.5 }));
+const car = toXY(carS, carD);
+const carDeg = (headingAt(carS) * 180) / Math.PI;
+const points = lidarPoints(220, 3);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Social card</title>
+  </head>
+  <body>
+    <div class="card">
+      <div class="text">
+        <p class="kicker">{site.name}</p>
+        <h1>How do we know a driving model is <em>ready to be trusted</em>?</h1>
+        <p class="sub">Closed-loop evaluation of driving AI · M.Sc. Computer Science, TU Munich</p>
+        <p class="url">{Astro.site ? new URL(Astro.site).host : ""}</p>
+      </div>
+      <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true">
+        <polyline class="road" points={offsetLine(0)} stroke-width={LANE * 3}></polyline>
+        <polyline class="kerb" points={offsetLine(LANE * 1.5)}></polyline>
+        <polyline class="kerb" points={offsetLine(-LANE * 1.5)}></polyline>
+        <polyline class="lane" points={offsetLine(half)}></polyline>
+        <polyline class="lane" points={offsetLine(-half)}></polyline>
+        <g class="pts">{points.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="1.8" />)}</g>
+        <polyline class="driven" points={polyline(driven)}></polyline>
+        <polyline class="planned" points={polyline(planned)}></polyline>
+        {
+          planned.slice(1).map(({ s, d }) => {
+            const p = toXY(s, d);
+            return <circle class="wp" cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="3" />;
+          })
+        }
+        <g transform={`translate(${car.x.toFixed(1)} ${car.y.toFixed(1)}) rotate(${carDeg.toFixed(1)})`}>
+          <rect x="-14" y="-8" width="28" height="16" rx="3" class="ego"></rect>
+        </g>
+      </svg>
+    </div>
+  </body>
+</html>
+
+<style>
+  :global(html),
+  :global(body) {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+  .card {
+    width: 1200px;
+    height: 630px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+    background: #f4efe6;
+    color: #1b1a17;
+    font-family: 'Inter Variable', sans-serif;
+    position: relative;
+  }
+  .text {
+    padding: 0 40px 0 72px;
+  }
+  .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b655b;
+    margin: 0 0 24px;
+  }
+  .kicker::before {
+    content: '';
+    display: inline-block;
+    width: 40px;
+    height: 2px;
+    margin-right: 14px;
+    vertical-align: middle;
+    background: #b23c0b;
+  }
+  h1 {
+    font-family: 'Fraunces Variable', serif;
+    font-weight: 430;
+    font-size: 62px;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    margin: 0 0 26px;
+  }
+  em {
+    color: #b23c0b;
+  }
+  .sub {
+    font-size: 22px;
+    line-height: 1.4;
+    color: #4a463f;
+    margin: 0 0 28px;
+  }
+  .url {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    color: #b23c0b;
+    margin: 0;
+  }
+  svg {
+    width: 100%;
+    height: 630px;
+    display: block;
+  }
+  .road {
+    fill: none;
+    stroke: #dcd4c4;
+  }
+  .kerb {
+    fill: none;
+    stroke: #cfc5b2;
+    stroke-width: 1.5;
+  }
+  .lane {
+    fill: none;
+    stroke: #fbf8f2;
+    stroke-width: 2;
+    stroke-dasharray: 14 12;
+  }
+  .pts circle {
+    fill: #2c6e8f;
+    opacity: 0.4;
+  }
+  .driven {
+    fill: none;
+    stroke: #b23c0b;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .planned {
+    fill: none;
+    stroke: #2c6e8f;
+    stroke-width: 2.2;
+    stroke-dasharray: 5 5;
+  }
+  .wp {
+    fill: #2c6e8f;
+  }
+  .ego {
+    fill: #1b1a17;
+  }
+</style>

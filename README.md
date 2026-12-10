@@ -122,8 +122,16 @@ Publications section then appears automatically.
 `expected: true` for an expected graduation date. Entries that start in the future are labelled
 "upcoming" automatically.
 
-**CV:** put a web version **without phone number and home address** at `public/cv.pdf`. The link then
-appears in the hero by itself.
+**CV and link preview:** both are generated from the site's own content. The CV is the page `/cv/`
+(`src/pages/cv.astro`, which also holds the skills list); the LinkedIn/Slack preview image is
+`src/pages/social-card.astro`. After changing content, run
+
+```bash
+npm run export
+```
+
+This builds the site and uses Chrome to write `public/cv.pdf` and `public/og.png`. Commit both files.
+The "CV (PDF)" link in the hero appears as soon as `public/cv.pdf` exists.
 
 ## 4. Deployment (GitHub Pages)
 
@@ -137,12 +145,23 @@ stay current without a new commit, and it can be started by hand with **Run work
 
 Day-to-day workflow: check the change locally with `npm run dev`, then commit and push.
 
+**Own domain (optional).** To move from `sachmii.github.io` to e.g. `sehmuelwagner.com`:
+
+1. Buy the domain from any registrar.
+2. At the registrar, add DNS records: four `A` records for the bare domain pointing to
+   `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, and a `CNAME` record
+   for `www` pointing to `sachmii.github.io`.
+3. Create `public/CNAME` containing just the domain (one line, e.g. `sehmuelwagner.com`).
+4. Set `site` in `astro.config.mjs` to `https://sehmuelwagner.com`, run `npm run export`, commit and push.
+5. In **Settings → Pages**, enter the domain under **Custom domain** and tick **Enforce HTTPS** once the
+   certificate is ready. Then update the links on LinkedIn, GitHub and in your applications.
+
 ## 5. Quality checks
 
 - **Keyboard:** tab through the page; focus must be visible, and "Skip to content" comes first.
 - **Reduced motion:** with "Reduce motion" enabled in the operating system, the hero scene must stand still.
 - **Lighthouse:** run it in Chrome DevTools against `npm run preview` or the live site; aim for 95+ in every
-  category.
+  category. Last run (Dec 2026): mobile 98 / 100 / 100 / 100, desktop 100 in all four categories.
 - **Images:** every image has alt text; videos are muted and have a caption.
 - **Privacy:** the site loads no external resources. Adding embeds (e.g. YouTube) or analytics requires
   updating `src/pages/privacy.astro`.
