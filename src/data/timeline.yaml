@@ -25,11 +25,8 @@
   start: 2026-04-01
   points:
     - Talent programme for Master's students with rotations across departments.
-    # Uncomment once BMW has confirmed the wording:
-    # - "Physical AI & Emerging Technologies: evaluating vision-language-action models on robots, data collection and teleoperation."
-    # - "Built and evaluated an agent that analyses code repositories for bugs and possible fixes; rotation in semiconductor purchasing and strategy."
-  todo:
-    - "Clear the commented-out department and robotics details with BMW, then uncomment them."
+    - "Physical AI & Emerging Technologies: evaluating vision-language-action models on robots, data collection and teleoperation."
+    - "Built and evaluated an agent that analyses code repositories for bugs and possible fixes; rotation in semiconductor purchasing and strategy."
 
 - id: tum-head-tutor
   kind: teaching
