@@ -11,7 +11,6 @@ order: 3
 tools: [Java, Spring Boot, Spring Security, Angular, TypeScript]
 links: []
 todo:
-  - "Add the official thesis title."
   - "Link to the public repository if it is open source."
 ---
 
@@ -34,4 +33,5 @@ development team.
 
 ## Result
 
-The features became part of the portal; the thesis was graded 1.0 (German scale, 1.0 is best).
+The features became part of the portal. My thesis, *Development of Administrative Tools and Privacy
+Compliance for the TUM Doctoral Application Portal*, was graded 1.0 (German scale, 1.0 is best).

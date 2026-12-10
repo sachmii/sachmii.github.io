@@ -1,90 +1,88 @@
-# Persönliche Website: Sehmuel Wagner
+# sachmii.github.io
 
-Statische Portfolio-Seite mit [Astro](https://astro.build). Sie ist auf GitHub Pages gehostet und
-enthält keine Cookies und kein Tracking. Auf der Seite steht alles auf Englisch, diese Anleitung ist auf
-Deutsch.
+Personal website of Sehmuel Wagner, built with [Astro](https://astro.build) and hosted on GitHub Pages.
+Static HTML, no cookies, no tracking, fonts served from the site itself.
 
-**Design:** Editorial-Layout („Field Notes“) mit einem Trajektorien-Hero. Die Hero-Szene ist eine
-Spielzeugversion deines IDP-Befunds: Ein „Modell“ plant ständig neu (gestrichelt), hat eine
-Lieblingsseite und lenkt nie zur Mitte zurück. Das Auto (durchgezogen) driftet deshalb aus der Spur, und
-die Seite misst die *time in lane*.
+**Design:** an editorial layout with an animated trajectory scene in the hero. The scene is a toy version
+of what my research project measures: a "model" keeps re-planning (dashed line), has a favourite side and
+never steers back to the lane centre, so the car (solid line) slowly drifts out of its lane while the page
+counts the *time in lane*.
 
 ---
 
-## 1. Lokal starten
+## 1. Run it locally
 
-Voraussetzung ist Node.js 22.23 oder neuer (`node -v`).
-
-```bash
-npm install        # einmalig: lädt Astro und die Schriften nach node_modules/
-npm run dev        # Entwicklungsserver auf http://localhost:4321
-```
-
-Im Dev-Modus aktualisiert sich die Seite bei jedem Speichern. **Gelbe TODO-Kästen** erscheinen nur
-lokal und listen offene Punkte, zum Beispiel was noch freigegeben werden muss. Auf der Live-Seite werden
-sie nie angezeigt.
+Requires Node.js 22.23 or newer (`node -v`).
 
 ```bash
-npm run build      # erzeugt die fertige Seite in dist/ (so wie sie live geht)
-npm run preview    # zeigt dist/ lokal an, also exakt die Live-Version ohne TODOs
+npm install        # once: installs Astro and the fonts into node_modules/
+npm run dev        # development server at http://localhost:4321
 ```
 
-`npm run build` bricht mit einer klaren Meldung ab, wenn eine Inhaltsdatei ein falsches Feld hat (zum
-Beispiel ein fehlendes `title` oder ein kaputtes Datum). Das ist Absicht.
+In dev mode the page reloads on every save. **Yellow TODO boxes** show open items from the content files.
+They appear only locally and are never part of the production build.
 
-## 2. Was macht welche Datei?
+```bash
+npm run build      # builds the final site into dist/
+npm run preview    # serves dist/ locally: exactly what goes live, without TODOs
+```
+
+`npm run build` stops with a clear message if a content file has a missing or wrong field (for example no
+`title` or an invalid date). That is intentional.
+
+## 2. What each file does
 
 ```
-astro.config.mjs          Grundkonfiguration (Domain, statischer Build)
-src/site.config.ts        DEINE DATEN: Name, E-Mail, Links, CV, Foto
-src/content.config.ts     Welche Felder jede Inhaltsdatei haben muss (Schema)
+astro.config.mjs          Base configuration (domain, static output)
+src/site.config.ts        Personal data: name, email, links, CV, photo
+src/content.config.ts     Which fields each content file must have (schemas)
 
-src/content/projects/*.md Projekte als Case Studies (eine Datei = eine Projektseite)
-src/content/news/*.md     Kurze News, eine Datei pro Eintrag
-src/content/publications/ Publikationen (Abschnitt bleibt versteckt, solange alle draft: true sind)
-src/content/now/now.md    „Now“-Block oben auf der Startseite
-src/data/timeline.yaml    Experience, Education, Teaching
+src/content/projects/*.md Projects as case studies (one file = one project page)
+src/content/news/*.md     Short dated news, one file per entry
+src/content/publications/ Publications (section stays hidden while all entries are draft: true)
+src/content/now/now.md    "Now" block at the top of the home page
+src/data/timeline.yaml    Experience, education, teaching
 
-src/pages/index.astro     Startseite: Reihenfolge der Abschnitte, About-Text, Research Interests
-src/pages/projects/[...slug].astro   Vorlage für jede Projektseite
+src/pages/index.astro     Home page: section order, about text, research interests
+src/pages/projects/[...slug].astro   Template for every project page
 src/pages/privacy.astro, imprint.astro, 404.astro
 
-src/layouts/Base.astro    Rahmen jeder Seite: <head>, Header, Footer, Schriften
-src/components/           Wiederverwendbare Bausteine
-  Hero.astro              Erster Bildschirm (Name, Frage, Links)
-  TrajectoryScene.astro   Die Fahrbahn-Szene (statisches SVG + Animation)
-  ProjectCard.astro       Projektkarte auf der Startseite
-  EmailLink.astro         E-Mail-Link, der erst im Browser zusammengesetzt wird (Spam-Schutz)
-  Todo.astro              Die gelben Dev-Hinweise
-src/scripts/road.ts       Geometrie der Straße (wird beim Build UND im Browser benutzt)
-src/scripts/content.ts    Sortieren, Filtern (Drafts, Zukunftsdaten), Datumsformat
-src/styles/global.css     Farben, Schriften, Abstände: alle Design-Tokens oben in :root
+src/layouts/Base.astro    Frame of every page: <head>, header, footer, fonts
+src/components/           Reusable building blocks
+  Hero.astro              First screen (name, question, links)
+  TrajectoryScene.astro   The road scene (static SVG + animation)
+  ProjectCard.astro       Project card on the home page
+  EmailLink.astro         Email link assembled in the browser (spam protection)
+  Todo.astro              The yellow dev-only notes
+src/scripts/road.ts       Road geometry (used at build time AND in the browser)
+src/scripts/content.ts    Sorting, filtering (drafts, future dates), date format
+src/styles/global.css     Colours, fonts, spacing: all design tokens at the top in :root
 
-public/                   Wird 1:1 kopiert: favicon.svg, robots.txt, später cv.pdf
-.github/workflows/deploy.yml   Baut und veröffentlicht automatisch bei jedem Push
+public/                   Copied as is: favicon.svg, robots.txt, later cv.pdf
+.github/workflows/deploy.yml   Builds and publishes the site on every push to main
 ```
 
-### So funktioniert eine `.astro`-Datei
+### How an `.astro` file works
 
-Oben zwischen den `---` steht JavaScript/TypeScript, das **nur beim Build** läuft, zum Beispiel Inhalte
-laden. Darunter steht HTML mit `{ausdrücken}`. `<style>` gilt nur für diese Komponente. `<script>` läuft
-im Browser. Die Seite liefert deshalb fast kein JavaScript aus: nur den Theme-Schalter, den E-Mail-Link
-und die Hero-Animation.
+The code between the `---` fences at the top is JavaScript/TypeScript that runs **only at build time**,
+for example to load content. Below it is HTML with `{expressions}`. A `<style>` block applies only to that
+component; a `<script>` block runs in the browser. As a result the site ships almost no JavaScript: only
+the theme toggle, the email link and the hero animation.
 
-### Die Hero-Szene
+### The hero scene
 
-Das Bild wird beim Build als fertiges SVG ins HTML geschrieben. Es ist sofort sichtbar und funktioniert
-auch ohne JavaScript. Das Skript animiert es danach, aber nur wenn:
+The picture is written into the HTML as a finished SVG at build time, so it is visible immediately and
+works without JavaScript. The script then animates it, but only if:
 
-- der Besucher **kein** `prefers-reduced-motion` eingestellt hat,
-- die Szene im sichtbaren Bereich ist und der Tab aktiv ist.
+- the visitor has **not** enabled `prefers-reduced-motion`,
+- the scene is on screen and the tab is visible.
 
-Die Parameter zum Spielen stehen in `TrajectoryScene.astro`: `speed`, die Bias-Werte in `reset()`, und
-`replan()` mit Neuplanung alle 0,6 s. Die Form der Straße steht in `road.ts` (Kontrollpunkte `P`).
+Parameters to play with are in `TrajectoryScene.astro`: `speed`, the bias values in `reset()`, and
+`replan()`, which re-plans every 0.6 s. The shape of the road is defined in `road.ts` (control points `P`).
 
-## 3. Inhalte pflegen
+## 3. Editing content
 
-**Neue News:** Datei `src/content/news/2027-01-main-matrix.md` anlegen:
+**News:** create a file such as `src/content/news/2027-01-main-comparison.md`:
 
 ```md
 ---
@@ -93,91 +91,58 @@ date: 2027-01-20
 Finished the main comparison of four driving VLAs. [Read more](/projects/driving-vla-evaluation/)
 ```
 
-Einträge mit einem Datum in der Zukunft erscheinen erst an diesem Tag. Die GitHub Action baut die Seite
-dafür jeden Morgen neu.
+Entries dated in the future appear on their date; the GitHub Action rebuilds the site every morning.
 
-**Neues Projekt:** Eine vorhandene Datei in `src/content/projects/` kopieren und die Felder anpassen.
-`kind: research` ergibt eine große Karte mit Bildfläche, `kind: engineering` eine kompakte. `order`
-bestimmt die Reihenfolge, `draft: true` versteckt das Projekt live.
+**Projects:** copy an existing file in `src/content/projects/` and adjust the fields. `kind: research`
+gives a large card with an image area, `kind: engineering` a compact one. `order` sets the position,
+`draft: true` hides the project on the live site.
 
-**Bilder und Videos in Projekten:**
-- Cover-Bild: Lege es unter `src/assets/` ab und setze im Frontmatter `cover: ../../assets/carla.jpg`
-  und `coverAlt: "…"`. Astro erzeugt automatisch passende Größen.
-- GIFs und Videos: Lege sie unter `public/media/` ab und schreibe direkt ins Markdown:
+**Images and videos in projects:**
+- Cover image: put it in `src/assets/` and set `cover: ../../assets/carla.jpg` and `coverAlt: "…"` in the
+  front matter. Astro generates suitable sizes automatically.
+- GIFs and videos: put them in `public/media/` and write directly in the Markdown:
   ```html
   <figure>
     <video src="/media/run.mp4" autoplay muted loop playsinline></video>
-    <figcaption>SimLingo on S1, closed loop in CARLA.</figcaption>
+    <figcaption>Closed-loop drive in CARLA.</figcaption>
   </figure>
   ```
-  Nimm lieber MP4 statt GIF, weil die Datei etwa 10-mal kleiner ist. Zum Umwandeln:
+  Prefer MP4 over GIF; the file is roughly ten times smaller. To convert:
   `ffmpeg -i in.gif -movflags faststart -pix_fmt yuv420p -vf "scale=1280:-2" out.mp4`
 
-**Erste Publikation:** In `src/content/publications/example.md` die Felder ausfüllen und `draft: false`
-setzen. Der Abschnitt „Publications“ erscheint dann automatisch.
+**First publication:** fill in `src/content/publications/example.md` and set `draft: false`. The
+Publications section then appears automatically.
 
-**Experience:** in `src/data/timeline.yaml`. Läuft ein Eintrag noch, lässt du `end` weg. Für den
-erwarteten Abschluss setzt du `expected: true`. Einträge, die in der Zukunft beginnen, bekommen
-automatisch das Label „upcoming“.
+**Experience:** edit `src/data/timeline.yaml`. Leave out `end` while something is ongoing; set
+`expected: true` for an expected graduation date. Entries that start in the future are labelled
+"upcoming" automatically.
 
-**CV:** Lege eine Web-Version **ohne Telefonnummer und Adresse** als `public/cv.pdf` ab. Der Link
-erscheint dann von selbst im Hero.
+**CV:** put a web version **without phone number and home address** at `public/cv.pdf`. The link then
+appears in the hero by itself.
 
-## 4. Veröffentlichen (GitHub Pages)
+## 4. Deployment (GitHub Pages)
 
-1. Auf GitHub ein **öffentliches** Repo mit dem Namen `sachmii.github.io` anlegen (exakt so, sonst
-   liegt die Seite unter einem Unterpfad).
-2. Domain (`astro.config.mjs`) und GitHub-Link (`src/site.config.ts`) sind schon eingetragen.
-3. Im Ordner `website/`:
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Initial site"
-   git remote add origin git@github.com:sachmii/sachmii.github.io.git
-   git push -u origin main
-   ```
-4. Auf GitHub unter **Settings → Pages → Build and deployment → Source** die Option
-   **GitHub Actions** wählen.
-5. Im Tab **Actions** läuft der Workflow „Deploy to GitHub Pages“. Nach etwa einer Minute ist die Seite
-   unter `https://sachmii.github.io` erreichbar.
+The repository is named `sachmii.github.io`, so the site is served at the root of
+`https://sachmii.github.io`. Under **Settings → Pages → Build and deployment → Source**, **GitHub
+Actions** is selected.
 
-Ab dann gilt: Änderung lokal mit `npm run dev` prüfen, committen und pushen. Die Seite ist danach
-automatisch live.
+Every push to `main` runs the workflow "Deploy to GitHub Pages" (tab **Actions**). After about a minute
+the new version is live. The workflow also runs once a day, so dated news entries and "upcoming" labels
+stay current without a new commit, and it can be started by hand with **Run workflow**.
 
-## 5. Checkliste vor dem Livegang
+Day-to-day workflow: check the change locally with `npm run dev`, then commit and push.
 
-**Freigaben** (die gelben TODOs zeigen, wo genau)
-- [ ] IDP: Betreuer bestätigt den Projekttext, die Zahl „160 valid drives“, die News vom 24.11. und
-      später jedes Ergebnis, Bild, Video und den Code-Link.
-- [ ] BMW: Formulierungen zu FastLane (Abteilungsnamen, Robotik-Beschreibung) und Mountain View
-      bestätigen lassen. Keine Partner, keine internen Projekte, keine Bilder.
-- [ ] Englischen Namen des Lehrstuhls prüfen und entscheiden, ob der Betreuer namentlich genannt wird.
+## 5. Quality checks
 
-**Inhalte und Konsistenz**
-- [ ] Alle TODO-Kästen lokal abarbeiten (`npm run dev`, Seite einmal komplett durchscrollen).
-- [ ] CV und LinkedIn angleichen: IDP-Rolle („Sole developer“ entfernen), Projektname DocApply,
-      Englisch-Niveau, Zeiträume.
-- [ ] About-Text in die eigene Stimme bringen.
-- [ ] `public/cv.pdf` ohne Telefonnummer und Adresse.
-- [ ] Prüfen, ob die TUM-Adresse nach dem Abschluss weiter funktioniert. Sonst rechtzeitig auf eine
-      dauerhafte Adresse umstellen (nur `site.config.ts`).
+- **Keyboard:** tab through the page; focus must be visible, and "Skip to content" comes first.
+- **Reduced motion:** with "Reduce motion" enabled in the operating system, the hero scene must stand still.
+- **Lighthouse:** run it in Chrome DevTools against `npm run preview` or the live site; aim for 95+ in every
+  category.
+- **Images:** every image has alt text; videos are muted and have a caption.
+- **Privacy:** the site loads no external resources. Adding embeds (e.g. YouTube) or analytics requires
+  updating `src/pages/privacy.astro`.
 
-**Recht (Deutschland). Das ist keine Rechtsberatung.**
-- [ ] Impressum: Ob eine rein persönliche Bewerbungsseite eines unter § 5 DDG fällt, ist eine Grauzone.
-      Wer auf Nummer sicher gehen will, braucht eine ladungsfähige Anschrift. Das kann eine
-      c/o-Adresse oder ein Impressum-Service sein, ein Postfach reicht nicht. Entscheiden und
-      `imprint.astro` anpassen.
-- [ ] Datenschutzerklärung (`privacy.astro`) prüfen lassen oder mit einem Generator abgleichen. Die
-      Seite lädt keine externen Ressourcen (Schriften liegen lokal, keine Google Fonts), es gibt kein
-      Tracking und keine Embeds. Wenn du später YouTube-Videos oder Analytics einbaust, muss die
-      Erklärung angepasst werden.
+## License
 
-**Barrierefreiheit und Performance**
-- [ ] Mit der Tastatur bedienen: Tab durch die Seite, der Fokus muss sichtbar sein, „Skip to content“
-      erscheint als Erstes.
-- [ ] macOS: Systemeinstellungen → Bedienungshilfen → Anzeige → „Bewegung reduzieren“. Die Hero-Szene
-      muss dann still stehen.
-- [ ] Lighthouse in Chrome (DevTools → Lighthouse) gegen `npm run preview` oder die Live-Seite laufen
-      lassen. Ziel: überall 95 oder mehr.
-- [ ] Jedes Bild hat einen `coverAlt`- oder `alt`-Text. Videos laufen stumm und haben eine Bildunterschrift.
-- [ ] Am Handy öffnen. Den Link einmal auf LinkedIn posten (privat) und die Vorschau prüfen.
+No license: all rights reserved. The source is public for transparency, but the texts and content may
+not be reused.

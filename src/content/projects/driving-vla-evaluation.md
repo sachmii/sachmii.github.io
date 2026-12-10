@@ -12,8 +12,9 @@ tools: [Python, PyTorch, Hugging Face Transformers, CARLA, ROS 2 Humble, Autowar
 links: []
 todo:
   - "Clear with supervisor before going live: wording of the result, any CARLA clips/GIFs, link to code."
+  - "After clearance, re-add under Approach: A first comparison collected 160 valid drives across four scenarios and two lateral controllers."
   - "Add one result sentence after the main comparison (planned for January 2027)."
-  - "Check the chair's official English name and whether to name the supervisor."
+  - "Decide whether to name the supervisor (Prof. Johannes Betz) on the public site."
 ---
 
 ## Problem
@@ -35,8 +36,7 @@ limits), and every run reports separately whether the data was valid, whether in
 drive ended. The main measure is simple: how long does the car stay in its own lane?
 
 Four models currently run through the same pipeline in closed loop (ReCogDrive, CoWorld, AUGUstus and
-SimLingo); AutoVLA runs offline. A first comparison collected 160 valid drives across four scenarios and
-two lateral controllers.
+SimLingo); AutoVLA runs offline.
 
 ## My role
 

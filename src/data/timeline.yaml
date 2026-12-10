@@ -11,10 +11,11 @@
   place: Mountain View, CA
   start: 2027-03-08
   end: 2027-09-03
-  points:
-    - Analysis and evaluation of emerging driver-assistance and autonomous-driving technologies, technology and market research, and support for strategic partnerships.
+  # Uncomment once BMW has confirmed the wording:
+  # points:
+  #   - Analysis and evaluation of emerging driver-assistance and autonomous-driving technologies, technology and market research, and support for strategic partnerships.
   todo:
-    - "Confirm this wording with BMW (Mountain View / FastLane contact) before going live."
+    - "Confirm the commented-out description with BMW (Mountain View / FastLane contact), then uncomment it."
 
 - id: bmw-fastlane
   kind: work
@@ -24,10 +25,11 @@
   start: 2026-04-01
   points:
     - Talent programme for Master's students with rotations across departments.
-    - "Physical AI & Emerging Technologies: evaluating vision-language-action models on robots, data collection and teleoperation."
-    - "Built and evaluated an agent that analyses code repositories for bugs and possible fixes; rotation in semiconductor purchasing and strategy."
+    # Uncomment once BMW has confirmed the wording:
+    # - "Physical AI & Emerging Technologies: evaluating vision-language-action models on robots, data collection and teleoperation."
+    # - "Built and evaluated an agent that analyses code repositories for bugs and possible fixes; rotation in semiconductor purchasing and strategy."
   todo:
-    - "Clear the department names and robotics description with BMW before going live."
+    - "Clear the commented-out department and robotics details with BMW, then uncomment them."
 
 - id: tum-head-tutor
   kind: teaching
@@ -92,10 +94,8 @@
   title: Abitur
   org: Camerloher-Gymnasium Freising
   start: 2014-09-01
-  end: 2022-06-30
+  end: 2022-06-24
   points:
     - "Grade 1.1 (German scale, 1.0 is best)."
     - "Abitur Prize in Mathematics; school award for outstanding musical commitment."
     - "Eight years in the school orchestra: performed in many soloist concerts, piano accompanist for singers and instrumentalists, and co-organiser of the graduation concert, where I also led choir rehearsals."
-  todo:
-    - "Check the start and end month (only the years 2014–2022 are known)."

@@ -1,5 +1,4 @@
 ---
 date: 2026-10-01
-todo: ["Check the exact month."]
 ---
-Awarded a Deutschlandstipendium for my Master's studies.
+Supported by a Deutschlandstipendium for my Master's studies from the winter semester 2026/27.
