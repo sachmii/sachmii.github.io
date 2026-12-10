@@ -11,7 +11,6 @@ order: 2
 tools: [Python, scikit-learn, openSMILE (eGeMAPS), wav2vec 2.0]
 links: []
 todo:
-  - "Was this a solo or a team project? Adjust 'My role' if needed."
   - "Can the dataset be named? Add it under Approach if yes."
 ---
 

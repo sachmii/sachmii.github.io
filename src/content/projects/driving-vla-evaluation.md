@@ -14,7 +14,6 @@ todo:
   - "Clear with supervisor before going live: wording of the result, any CARLA clips/GIFs, link to code."
   - "After clearance, re-add under Approach: A first comparison collected 160 valid drives across four scenarios and two lateral controllers."
   - "Add one result sentence after the main comparison (planned for January 2027)."
-  - "Decide whether to name the supervisor (Prof. Johannes Betz) on the public site."
 ---
 
 ## Problem

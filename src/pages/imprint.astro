@@ -1,21 +1,14 @@
 ---
 // Imprint (Impressum). Whether a purely personal portfolio needs one is a
-// grey area in Germany; see the checklist in README.md before going live.
+// grey area in Germany. Decision: short statement for a private, non-commercial site.
 import Base from '../layouts/Base.astro';
 import EmailLink from '../components/EmailLink.astro';
-import Todo from '../components/Todo.astro';
 ---
 
 <Base title="Imprint · Sehmuel Wagner">
   <article class="wrap prose" style="padding-block: 4rem 6rem;">
     <p class="kicker">Imprint</p>
     <h1 style="font-size: clamp(2rem, 5vw, 3rem); margin: 0.5rem 0 1.5rem;">Imprint</h1>
-    <Todo
-      items={[
-        'Decide whether you need a full Impressum (§ 5 DDG). If yes, it requires a postal address where you can be reached (a c/o or imprint service address works; a P.O. box does not).',
-        'If you decide it is a purely private site, this page can stay as a short statement as below.',
-      ]}
-    />
     <p>
       This is the personal website of Sehmuel Wagner. It presents my studies and projects and serves no
       commercial purpose.

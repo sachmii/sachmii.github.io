@@ -9,9 +9,8 @@ status: completed
 kind: engineering
 order: 4
 tools: [React, Spring Boot, FastAPI, Docker, Kubernetes, Azure, GitHub Actions]
-links: []
-todo:
-  - "Course name? Link to the repository if public."
+links:
+  - { label: "Code on GitHub", url: "https://github.com/AET-DevOps26/team-setops" }
 ---
 
 ## Problem

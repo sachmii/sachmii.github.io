@@ -9,9 +9,8 @@ status: completed
 kind: engineering
 order: 3
 tools: [Java, Spring Boot, Spring Security, Angular, TypeScript]
-links: []
-todo:
-  - "Link to the public repository if it is open source."
+links:
+  - { label: "Code on GitHub", url: "https://github.com/ls1intum/doc-apply" }
 ---
 
 ## Problem
