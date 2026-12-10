@@ -78,7 +78,7 @@ for (let c = 0; c < cols; c++) {
         const t = (k + 1) / 8;
         const x = 470 + t * 120;
         const y = 155 - Math.pow(t, 1.4) * 75;
-        return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.2" class="ill-wp" />;
+        return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.2" class="ill-wp" style={`--i: ${k}`} />;
       })}
       <text x="530" y="52" class="ill-label">planned trajectory</text>
 
@@ -122,12 +122,67 @@ for (let c = 0; c < cols; c++) {
           <rect x={c.x.toFixed(1)} y={c.y} width={(W / cols - 1.5).toFixed(1)} height="8.5" class="ill-cell" opacity={c.o.toFixed(2)} />
         ))}
       </g>
+      <line x1="40" x2="40" y1="60" y2="345" class="ill-playhead" />
       <text x="40" y="372" class="ill-mono ill-left">features → classifier → screening score</text>
     </svg>
   )
 }
 
 <style>
+  /* ---- Motion: plays while the card is hovered or focused (pointer devices),
+     always on touch devices, never with reduced motion. ---- */
+  .ill * {
+    animation-play-state: paused;
+  }
+  :global(.card:hover) .ill *,
+  :global(.card:focus-within) .ill *,
+  .ill:hover * {
+    animation-play-state: running;
+  }
+  @media (hover: none) {
+    .ill * {
+      animation-play-state: running;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ill-arrow {
+      stroke-dasharray: 5 5;
+      animation: flow 0.9s linear infinite;
+    }
+    .ill-wp {
+      animation: blink 2.4s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.15s);
+    }
+    .ill-loop {
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+    .ill-playhead {
+      animation: sweep 4s linear infinite;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -10;
+    }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  @keyframes sweep {
+    from { transform: translateX(0); }
+    to { transform: translateX(560px); }
+  }
+  .ill-playhead {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    opacity: 0.8;
+  }
+
   .ill {
     width: 100%;
     height: 100%;

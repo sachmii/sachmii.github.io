@@ -1,8 +1,8 @@
 ---
 title: DevPulse
 summary: >-
-  A containerised incident logbook for DevOps teams with LLM-assisted log analysis. Team project; I worked on
-  the frontend, CI/CD and deployment.
+  A containerised incident logbook for DevOps teams with LLM-assisted log analysis. I worked on the
+  frontend, CI/CD and deployment.
 context: Team project · TUM
 period: "2026"
 status: completed

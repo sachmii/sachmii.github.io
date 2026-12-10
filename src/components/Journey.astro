@@ -1,0 +1,349 @@
+---
+// Experience and education as one road. Newest at the top; the year posts
+// stand at the roadside. When JavaScript runs (and the visitor has not asked
+// for reduced motion), a small car drives down the road as you scroll and
+// the stops it has passed light up. Without JavaScript it is a plain list.
+import type { CollectionEntry } from 'astro:content';
+import Todo from './Todo.astro';
+import { period } from '../scripts/content';
+
+interface Props {
+  items: CollectionEntry<'timeline'>[];
+}
+const { items } = Astro.props;
+
+const kinds = [
+  { id: 'all', label: 'All' },
+  { id: 'work', label: 'Work' },
+  { id: 'teaching', label: 'Teaching' },
+  { id: 'education', label: 'Education' },
+] as const;
+const kindLabel: Record<string, string> = { work: 'Work', teaching: 'Teaching', education: 'Education' };
+
+let lastYear = 0;
+const stops = items.map((t) => {
+  const year = t.data.start.getFullYear();
+  const firstOfYear = year !== lastYear;
+  lastYear = year;
+  return { t, year, firstOfYear, p: period(t.data.start, t.data.end, t.data.expected) };
+});
+---
+
+<div class="journey">
+  <div class="filters" role="group" aria-label="Show" hidden>
+    {
+      kinds.map((k, i) => (
+        <button type="button" data-filter={k.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {k.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="body">
+    <div class="road" aria-hidden="true">
+      <span class="road__end road__end--top">now</span>
+      <svg class="car" viewBox="0 0 16 28" width="16" height="28">
+        <rect x="1" y="1" width="14" height="26" rx="4"></rect>
+        <rect class="car__glass" x="3" y="17" width="10" height="5" rx="1.5"></rect>
+      </svg>
+      <span class="road__end road__end--bottom">start</span>
+    </div>
+
+    <ol class="stops">
+      {
+        stops.map(({ t, year, firstOfYear, p }) => (
+          <li data-kind={t.data.kind} data-year={year} class:list={{ 'show-year': firstOfYear }}>
+            <span class="post" aria-hidden="true">
+              {year}
+            </span>
+            <p class="when">
+              {p.text}
+              {p.upcoming && <span class="chip chip--live">upcoming</span>}
+              <span class="kind">{kindLabel[t.data.kind]}</span>
+            </p>
+            <h3 class="what">
+              {t.data.title}
+              <span>
+                {t.data.org}
+                {t.data.place && `, ${t.data.place}`}
+              </span>
+            </h3>
+            {t.data.points.length > 0 && (
+              <ul>
+                {t.data.points.map((pt) => (
+                  <li>{pt}</li>
+                ))}
+              </ul>
+            )}
+            <Todo items={t.data.todo} />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.journey')) setup(root);
+
+  function setup(root: HTMLElement) {
+    const stops = Array.from(root.querySelectorAll<HTMLLIElement>('.stops > li'));
+    const body = root.querySelector<HTMLElement>('.body')!;
+    const car = root.querySelector<SVGSVGElement>('.car')!;
+    const filters = root.querySelector<HTMLElement>('.filters')!;
+    const buttons = Array.from(filters.querySelectorAll<HTMLButtonElement>('button'));
+
+    // Filter buttons
+    filters.hidden = false;
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        const f = b.dataset.filter!;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        let lastYear = '';
+        for (const li of stops) {
+          const show = f === 'all' || li.dataset.kind === f;
+          li.hidden = !show;
+          const first = show && li.dataset.year !== lastYear;
+          li.classList.toggle('show-year', first);
+          if (show) lastYear = li.dataset.year!;
+        }
+        update();
+      });
+    }
+
+    // Scroll-linked car. It only follows the user's own scrolling, but people
+    // who asked for reduced motion get the plain list.
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduce.matches) return;
+    root.classList.add('is-live');
+
+    let queued = false;
+    function update() {
+      queued = false;
+      const r = body.getBoundingClientRect();
+      const carH = car.getBoundingClientRect().height;
+      const travel = Math.max(0, r.height - carH - 48);
+      const progress = Math.min(1, Math.max(0, (innerHeight * 0.45 - r.top) / r.height));
+      const y = 24 + progress * travel;
+      car.style.transform = `translate(-50%, ${y.toFixed(1)}px)`;
+      const carAbs = r.top + y + carH / 2;
+      for (const li of stops) {
+        if (li.hidden) continue;
+        li.classList.toggle('reached', li.getBoundingClientRect().top < carAbs);
+      }
+    }
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+  }
+</script>
+
+<style>
+  .filters {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1.5rem;
+  }
+  .filters button {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .filters button:hover {
+    border-color: var(--ink-2);
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .body {
+    position: relative;
+    --road-w: 2.6rem;
+    --gutter: 5.5rem;
+  }
+  .road {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.4rem;
+    width: var(--road-w);
+    background:
+      linear-gradient(var(--lane), var(--lane)) center / 2px 100% no-repeat,
+      var(--road);
+    border-left: 1.5px solid var(--rule);
+    border-right: 1.5px solid var(--rule);
+    border-radius: 3px;
+  }
+  /* dashed centre line */
+  .road::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 10px, var(--road) 10px 22px) center / 2px 100%
+      no-repeat;
+  }
+  .road__end {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--paper);
+    padding: 0.1rem 0.3rem;
+    white-space: nowrap;
+  }
+  .road__end--top {
+    top: -0.9rem;
+  }
+  .road__end--bottom {
+    bottom: -0.9rem;
+  }
+  .car {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    will-change: transform;
+  }
+  .is-live .car {
+    display: block;
+  }
+  .car rect {
+    fill: var(--accent);
+  }
+  .car .car__glass {
+    fill: var(--paper);
+    opacity: 0.7;
+  }
+
+  .stops {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 var(--gutter);
+  }
+  .stops > li {
+    position: relative;
+    padding: 1.1rem 0 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  .stops > li:first-child {
+    border-top: 0;
+  }
+  /* The stop marker at the roadside */
+  .stops > li::before {
+    content: '';
+    position: absolute;
+    left: calc(0.4rem + var(--road-w) + 0.55rem - var(--gutter));
+    top: 1.45rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    background: var(--paper);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .is-live .stops > li.reached::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .post {
+    display: none;
+    position: absolute;
+    left: calc(0.4rem + var(--road-w) / 2 - var(--gutter));
+    transform: translate(-50%, 0);
+    top: 2.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--ink-2);
+    border-radius: 3px;
+    padding: 0.05rem 0.3rem;
+  }
+  .show-year .post {
+    display: block;
+  }
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0 0 0.3rem;
+  }
+  .kind {
+    margin-left: auto;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+  }
+  .what {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 0.35rem;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .what span {
+    font-weight: 400;
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  .stops ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.95rem;
+    max-width: 44rem;
+  }
+  .stops ul li {
+    margin-bottom: 0.2rem;
+  }
+  .is-live .stops > li.reached .when {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 40rem) {
+    .body {
+      --road-w: 1.8rem;
+      --gutter: 3.6rem;
+    }
+    .road {
+      left: 0;
+    }
+    .stops > li::before {
+      left: calc(var(--road-w) + 0.45rem - var(--gutter));
+    }
+    .post {
+      left: calc(var(--road-w) / 2 - var(--gutter));
+      font-size: 0.62rem;
+    }
+    .kind {
+      margin-left: 0;
+    }
+  }
+</style>

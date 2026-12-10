@@ -2,7 +2,7 @@
 title: DocApply
 summary: >-
   Research-group administration, role-based access and privacy features for TUM's doctoral application
-  portal. Bachelor's thesis, graded 1.0.
+  portal.
 context: Bachelor's thesis · TUM (project then called TUMApply)
 period: 2025 – 2026
 status: completed

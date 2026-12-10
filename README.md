@@ -50,7 +50,9 @@ src/pages/privacy.astro, imprint.astro, 404.astro
 src/layouts/Base.astro    Frame of every page: <head>, header, footer, fonts
 src/components/           Reusable building blocks
   Hero.astro              First screen (name, question, links)
-  TrajectoryScene.astro   The road scene (static SVG + animation)
+  TrajectoryScene.astro   The road scene (static SVG + animation, open/closed-loop switch)
+  Journey.astro           Experience as a road: filters and a scroll-linked car
+  Illustration.astro      Drawn project diagrams (animate on hover)
   ProjectCard.astro       Project card on the home page
   EmailLink.astro         Email link assembled in the browser (spam protection)
   Todo.astro              The yellow dev-only notes

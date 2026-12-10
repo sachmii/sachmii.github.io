@@ -62,6 +62,18 @@ const large = kind === 'research';
     background: var(--paper-2);
     border-radius: 4px;
     overflow: hidden;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card:hover .card__media,
+  .card:focus-within .card__media {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover .card__media,
+    .card:focus-within .card__media {
+      transform: none;
+    }
   }
   .card__media :global(img) {
     width: 100%;

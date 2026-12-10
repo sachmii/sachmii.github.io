@@ -69,8 +69,15 @@ const points = lidarPoints();
     <text class="readout" x="16" y="28" aria-hidden="true"></text>
   </svg>
   <figcaption>
-    <span class="key key--planned" aria-hidden="true"></span> planned by the model
-    <span class="key key--driven" aria-hidden="true"></span> driven by the car
+    <div class="modes" role="group" aria-label="Evaluation mode" hidden>
+      <button type="button" data-mode="closed" aria-pressed="true">Closed loop</button>
+      <button type="button" data-mode="open" aria-pressed="false">Open loop</button>
+    </div>
+    <p class="mode-note" aria-live="polite" hidden></p>
+    <span class="legend">
+      <span class="key key--planned" aria-hidden="true"></span> planned by the model
+      <span class="key key--driven" aria-hidden="true"></span> <span class="lbl-driven">driven by the car</span>
+    </span>
     <span class="hint">Point at the road to nudge the plan.</span>
   </figcaption>
 </figure>
@@ -95,7 +102,39 @@ const points = lidarPoints();
       x: +c.getAttribute('cx')!,
       y: +c.getAttribute('cy')!,
     }));
-    svg.closest('.scene')?.classList.add('is-live');
+    const scene = svg.closest('.scene')!;
+    scene.classList.add('is-live');
+
+    // Open loop: the car replays a recorded (human) drive and the model's plans
+    // are only scored against it. Closed loop: the car drives the model's plan.
+    type Mode = 'closed' | 'open';
+    let mode: Mode = 'closed';
+    const note = scene.querySelector<HTMLParagraphElement>('.mode-note')!;
+    const notes: Record<Mode, string> = {
+      closed: 'Closed loop: the car drives what the model plans, so small errors add up.',
+      open: 'Open loop: the car replays a recorded drive. The plans are only scored, never driven, and the score looks fine.',
+    };
+    const buttons = Array.from(scene.querySelectorAll<HTMLButtonElement>('.modes button'));
+    scene.querySelector<HTMLElement>('.modes')!.hidden = false;
+    note.hidden = false;
+    note.textContent = notes[mode];
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode as Mode;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        note.textContent = notes[mode];
+        scene.classList.toggle('is-open', mode === 'open');
+        scene.querySelector('.lbl-driven')!.textContent =
+          mode === 'open' ? 'recorded drive (replayed)' : 'driven by the car';
+        pause = 0;
+        reset();
+      });
+    }
+    // The recorded drive: a human stays close to the centre.
+    const logD = (s: number) => 1.6 * Math.sin(s / 45);
+    const M_PER_UNIT = 3.5 / LANE; // lane is 3.5 m wide
+    let errSum = 0;
+    let errN = 0;
 
     const limit = (LANE - 14) / 2; // car body leaves the lane beyond this offset
     const speed = 52; // drawing units per second
@@ -107,8 +146,10 @@ const points = lidarPoints();
 
     function reset() {
       s = 80;
-      d = 0;
+      d = mode === 'open' ? logD(s) : 0;
       t = 0;
+      errSum = 0;
+      errN = 0;
       trail = [{ s, d }];
       // Every "model" has a favourite side and a different drift rate.
       bias = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 2.2);
@@ -141,23 +182,40 @@ const points = lidarPoints();
       }
       t += dt;
       sincePlan += dt;
-      if (sincePlan > 0.6) replan();
-      // The controller follows the plan's point about one second ahead.
-      const target = plan[3]?.d ?? d;
-      d += (target - d) * Math.min(1, dt * 0.9);
-      s += speed * dt;
+      if (sincePlan > 0.6) {
+        replan();
+        if (mode === 'open') {
+          // Score the plan one second ahead against the recording.
+          const p = plan[3];
+          errSum += Math.abs(p.d - logD(p.s));
+          errN++;
+        }
+      }
+      if (mode === 'open') {
+        s += speed * dt;
+        d = logD(s);
+      } else {
+        // The controller follows the plan's point about one second ahead.
+        const target = plan[3]?.d ?? d;
+        d += (target - d) * Math.min(1, dt * 0.9);
+        s += speed * dt;
+      }
       trail.push({ s, d });
       if (trail.length > 400) trail.shift();
 
-      if (Math.abs(d) > limit) {
-        readout.textContent = `left the lane after ${t.toFixed(1)} s`;
+      if (mode === 'open') {
+        const err = errN ? ((errSum / errN) * M_PER_UNIT).toFixed(2) : '–';
+        readout.textContent = `open loop · mean plan error ${err} m`;
+        if (s > ROAD_LENGTH - 30) pause = 1.6;
+      } else if (Math.abs(d) > limit) {
+        readout.textContent = `closed loop · left the lane after ${t.toFixed(1)} s`;
         svg.classList.add('is-out');
         pause = 1.6;
       } else if (s > ROAD_LENGTH - 30) {
-        readout.textContent = `stayed in lane for ${t.toFixed(1)} s`;
+        readout.textContent = `closed loop · stayed in lane for ${t.toFixed(1)} s`;
         pause = 1.6;
       } else {
-        readout.textContent = `time in lane ${t.toFixed(1)} s`;
+        readout.textContent = `closed loop · time in lane ${t.toFixed(1)} s`;
       }
     }
 
@@ -294,6 +352,53 @@ const points = lidarPoints();
     margin-top: 0.6rem;
     font-size: 0.8rem;
     color: var(--muted);
+  }
+  .modes {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 2px;
+    background: var(--paper);
+  }
+  .modes button {
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .modes button:hover {
+    color: var(--ink);
+  }
+  .modes button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .mode-note {
+    flex-basis: 100%;
+    margin: 0.2rem 0 0.2rem;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    min-height: 2.6em;
+  }
+  .legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+  }
+  .is-open .driven {
+    stroke: var(--muted);
+    stroke-dasharray: 1 6;
+  }
+  .is-open .key--driven {
+    border-top: 3px dotted var(--muted);
   }
   .key {
     display: inline-block;
