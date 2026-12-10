@@ -1,0 +1,84 @@
+---
+// First screen: who, what, links. Text comes first in the HTML so it is
+// readable immediately; the illustration sits beside it (below on phones).
+import fs from 'node:fs';
+import path from 'node:path';
+import { site } from '../site.config';
+import EmailLink from './EmailLink.astro';
+import TrajectoryScene from './TrajectoryScene.astro';
+
+// Show the CV link only once public/cv.pdf actually exists.
+const hasCv = fs.existsSync(path.join(process.cwd(), 'public', site.cvFile));
+const { github, linkedin, scholar } = site.links;
+---
+
+<section class="hero wrap" aria-labelledby="hero-name">
+  <div class="hero__text">
+    <p class="kicker">M.Sc. Computer Science · TU Munich · BMW Group FastLane</p>
+    <h1 id="hero-name">Sehmuel Wagner</h1>
+    <p class="hero__question">
+      How do we know a driving model is <em>ready to be trusted</em>?
+    </p>
+    <p class="hero__intro">
+      I put vision-language-action models for autonomous driving into a simulated research vehicle and
+      measure what happens when their plans meet a real controller: where they hold up, where they drift,
+      and how much of the result belongs to the model rather than the setup around it.
+    </p>
+    <ul class="hero__links">
+      <li><EmailLink label="Email" /></li>
+      {linkedin && <li><a href={linkedin} rel="me">LinkedIn</a></li>}
+      {github && <li><a href={github} rel="me">GitHub</a></li>}
+      {scholar && <li><a href={scholar}>Google Scholar</a></li>}
+      {hasCv && <li><a href={`/${site.cvFile}`}>CV (PDF)</a></li>}
+    </ul>
+  </div>
+  <div class="hero__scene">
+    <TrajectoryScene />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding-block: clamp(2.5rem, 7vw, 5.5rem);
+  }
+  h1 {
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    margin: 0.6rem 0 0.9rem;
+  }
+  .hero__question {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5.2vw, 3.9rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-weight: 400;
+    margin-bottom: 1.4rem;
+    text-wrap: balance;
+  }
+  .hero__question em {
+    color: var(--accent);
+    font-style: italic;
+  }
+  .hero__intro {
+    max-width: 34rem;
+    font-size: 1.1rem;
+  }
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    font-weight: 500;
+  }
+  @media (max-width: 52rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

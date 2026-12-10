@@ -1,0 +1,22 @@
+---
+// Shows open items only while you work locally (npm run dev).
+// In the production build this component renders nothing.
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+const show = import.meta.env.DEV && items.length > 0;
+---
+
+{
+  show && (
+    <aside class="todo" aria-label="Open items (only visible locally)">
+      TODO (dev only)
+      <ul>
+        {items.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    </aside>
+  )
+}

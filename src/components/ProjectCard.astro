@@ -1,0 +1,120 @@
+---
+// One project on the home page. Research projects get a large card with
+// image space; engineering projects a compact row.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+const { project, index } = Astro.props;
+const { title, summary, context, period, status, kind, tools, cover, coverAlt } = project.data;
+const href = `/projects/${project.id}/`;
+const large = kind === 'research';
+---
+
+<article class:list={['card', { 'card--large': large }]}>
+  {
+    large && (
+      <a class="card__media" href={href} tabindex="-1" aria-hidden="true">
+        {cover ? (
+          <Image src={cover} alt={coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(max-width: 52rem) 100vw, 50vw" />
+        ) : (
+          <span class="card__placeholder">Case study {String(index).padStart(2, '0')}</span>
+        )}
+      </a>
+    )
+  }
+  <div class="card__body">
+    <p class="kicker">
+      {context.split('·')[0].trim()} · {period}
+      {status === 'ongoing' && <span class="chip chip--live">ongoing</span>}
+    </p>
+    <h3><a href={href}>{title}</a></h3>
+    <p class="card__summary">{summary}</p>
+    <ul class="chips" aria-label="Tools">
+      {tools.slice(0, large ? 6 : 4).map((t) => <li class="chip">{t}</li>)}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .card--large {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 4vw, 3rem);
+    align-items: center;
+    padding-block: 2rem;
+  }
+  .card__media {
+    display: block;
+    text-decoration: none;
+    aspect-ratio: 16 / 10;
+    background: var(--paper-2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .card__media:hover :global(img) {
+    transform: scale(1.02);
+  }
+  .card__placeholder {
+    display: grid;
+    text-decoration: none;
+    place-items: center;
+    height: 100%;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.5rem;
+    color: var(--muted);
+  }
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  h3 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin-bottom: 0.6rem;
+  }
+  .card:not(.card--large) h3 {
+    font-size: 1.35rem;
+  }
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  h3 a:hover {
+    color: var(--accent);
+  }
+  /* The whole card is clickable via the title link. */
+  .card {
+    position: relative;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card__summary {
+    max-width: 36rem;
+  }
+  @media (max-width: 52rem) {
+    .card--large {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

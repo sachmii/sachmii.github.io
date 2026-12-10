@@ -1,0 +1,132 @@
+---
+// One page per Markdown file in src/content/projects/.
+// getStaticPaths tells Astro at build time which pages to create.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Todo from '../../components/Todo.astro';
+import { getProjects } from '../../scripts/content';
+import { Image } from 'astro:assets';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, context, period, status, tools, cover, coverAlt, links, todo } = project.data;
+---
+
+<Base title={`${title} · Sehmuel Wagner`} description={summary}>
+  <article class="wrap case">
+    <p class="back"><a href="/#work">← All work</a></p>
+    <header class="case__head">
+      <p class="kicker">
+        {period}
+        {status === 'ongoing' && <span class="chip chip--live">ongoing</span>}
+      </p>
+      <h1>{title}</h1>
+      <p class="case__lede">{summary}</p>
+      <dl class="facts">
+        <div><dt>Context</dt><dd>{context}</dd></div>
+        <div>
+          <dt>Tools</dt>
+          <dd>
+            <ul class="chips">{tools.map((t) => <li class="chip">{t}</li>)}</ul>
+          </dd>
+        </div>
+        {
+          links.length > 0 && (
+            <div>
+              <dt>Links</dt>
+              <dd>
+                {links.map((l, i) => (
+                  <>
+                    {i > 0 && ' · '}
+                    <a href={l.url}>{l.label}</a>
+                  </>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+      <Todo items={todo} />
+    </header>
+
+    {
+      cover && (
+        <figure class="case__cover">
+          <Image src={cover} alt={coverAlt ?? ''} widths={[800, 1200, 1600]} sizes="(max-width: 72rem) 100vw, 72rem" />
+        </figure>
+      )
+    }
+
+    <div class="prose case__body">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case {
+    padding-block: clamp(2rem, 6vw, 4rem) clamp(3rem, 8vw, 6rem);
+  }
+  .back {
+    font-size: 0.9rem;
+  }
+  .back a {
+    text-decoration: none;
+  }
+  .case__head {
+    max-width: 48rem;
+    margin-bottom: 2.5rem;
+  }
+  .kicker {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    margin: 0.5rem 0 1rem;
+    text-wrap: balance;
+  }
+  .case__lede {
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+  .facts {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.75rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding-top: 0.2rem;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .case__cover {
+    margin: 0 0 2.5rem;
+  }
+  .case__body :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .case__body :global(video) {
+    width: 100%;
+    border-radius: 4px;
+  }
+</style>

@@ -1,0 +1,321 @@
+---
+// The hero illustration: a top-down road, a "model" that keeps re-planning
+// (dashed line with waypoints) and the path the car actually drives (solid).
+// Like the models in my project, this toy planner has a favourite side and
+// never steers back to the lane centre, so the car slowly drifts out.
+//
+// The picture is drawn here at build time, so it shows up instantly and
+// without JavaScript. The <script> below only animates it, and only if the
+// visitor has not asked for reduced motion.
+import {
+  VIEW, LANE, ROAD_LENGTH, offsetLine, polyline, toXY, headingAt, lidarPoints,
+} from '../scripts/road';
+
+const half = LANE / 2;
+const roadEdges = { left: offsetLine(LANE * 1.5), right: offsetLine(-LANE * 1.5) };
+
+// Static frame (what you see before / without animation)
+const carS = 175;
+const carD = 7;
+const driven = Array.from({ length: 30 }, (_, i) => {
+  const f = i / 29;
+  return { s: 80 + f * (carS - 80), d: carD * f * f };
+});
+const planned = Array.from({ length: 9 }, (_, k) => ({ s: carS + k * 16, d: carD + k * 1.4 }));
+const car = toXY(carS, carD);
+const carDeg = (headingAt(carS) * 180) / Math.PI;
+const points = lidarPoints();
+---
+
+<figure class="scene">
+  <svg
+    viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
+    role="img"
+    aria-labelledby="scene-title"
+    data-road-length={ROAD_LENGTH}
+  >
+    <title id="scene-title">
+      Top-down sketch of a road. A dashed line shows the path a driving model plans; a solid line shows
+      the path the car actually drives, drifting slowly towards the lane edge.
+    </title>
+
+    <!-- Road surface: one wide stroke along the lane centre -->
+    <polyline class="road" points={offsetLine(0)} stroke-width={LANE * 3}></polyline>
+    <polyline class="kerb" points={roadEdges.left}></polyline>
+    <polyline class="kerb" points={roadEdges.right}></polyline>
+    <!-- Lane markings at the edges of the ego lane -->
+    <polyline class="lane" points={offsetLine(half)}></polyline>
+    <polyline class="lane" points={offsetLine(-half)}></polyline>
+
+    <!-- LiDAR-like returns along the kerbs -->
+    <g class="pts">
+      {points.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="1.6" />)}
+    </g>
+
+    <polyline class="driven" points={polyline(driven)}></polyline>
+    <polyline class="planned" points={polyline(planned)}></polyline>
+    <g class="wps">
+      {planned.slice(1).map(({ s, d }) => {
+        const p = toXY(s, d);
+        return <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="2.6" />;
+      })}
+    </g>
+
+    <g class="ego" transform={`translate(${car.x.toFixed(1)} ${car.y.toFixed(1)}) rotate(${carDeg.toFixed(1)})`}>
+      <rect x="-13" y="-7" width="26" height="14" rx="3"></rect>
+      <rect class="ego__glass" x="3" y="-5" width="6" height="10" rx="1.5"></rect>
+    </g>
+
+    <text class="readout" x="16" y="28" aria-hidden="true"></text>
+  </svg>
+  <figcaption>
+    <span class="key key--planned" aria-hidden="true"></span> planned by the model
+    <span class="key key--driven" aria-hidden="true"></span> driven by the car
+    <span class="hint">Point at the road to nudge the plan.</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { LANE, ROAD_LENGTH, toXY, headingAt, polyline } from '../scripts/road';
+
+  const svg = document.querySelector<SVGSVGElement>('.scene svg');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (svg && !reduce.matches) start(svg);
+
+  function start(svg: SVGSVGElement) {
+    const $ = <T extends Element>(sel: string) => svg.querySelector(sel) as T;
+    const drivenEl = $<SVGPolylineElement>('.driven');
+    const plannedEl = $<SVGPolylineElement>('.planned');
+    const wps = Array.from(svg.querySelectorAll<SVGCircleElement>('.wps circle'));
+    const ego = $<SVGGElement>('.ego');
+    const readout = $<SVGTextElement>('.readout');
+    const pts = Array.from(svg.querySelectorAll<SVGCircleElement>('.pts circle')).map((c) => ({
+      el: c,
+      x: +c.getAttribute('cx')!,
+      y: +c.getAttribute('cy')!,
+    }));
+    svg.closest('.scene')?.classList.add('is-live');
+
+    const limit = (LANE - 14) / 2; // car body leaves the lane beyond this offset
+    const speed = 52; // drawing units per second
+    let s: number, d: number, t: number, bias: number, trail: { s: number; d: number }[];
+    let plan: { s: number; d: number }[] = [];
+    let sincePlan = 0;
+    let pause = 0;
+    let pointer: { x: number; y: number } | null = null;
+
+    function reset() {
+      s = 80;
+      d = 0;
+      t = 0;
+      trail = [{ s, d }];
+      // Every "model" has a favourite side and a different drift rate.
+      bias = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 2.2);
+      replan();
+      svg.classList.remove('is-out');
+    }
+
+    function replan() {
+      // Where the pointer is (if any), expressed as an offset from the car.
+      let nudge = 0;
+      if (pointer) {
+        const c = toXY(s, 0);
+        const h = headingAt(s);
+        const pd = (pointer.x - c.x) * Math.sin(h) - (pointer.y - c.y) * Math.cos(h);
+        nudge = Math.max(-6, Math.min(6, (pd - d) * 0.25));
+      }
+      plan = Array.from({ length: 9 }, (_, k) => ({
+        s: s + k * 16,
+        // The plan starts where the car is and keeps its side bias.
+        d: d + k * (bias * 0.32 + nudge * 0.35) + (Math.random() - 0.5) * 0.8,
+      }));
+      sincePlan = 0;
+    }
+
+    function step(dt: number) {
+      if (pause > 0) {
+        pause -= dt;
+        if (pause <= 0) reset();
+        return;
+      }
+      t += dt;
+      sincePlan += dt;
+      if (sincePlan > 0.6) replan();
+      // The controller follows the plan's point about one second ahead.
+      const target = plan[3]?.d ?? d;
+      d += (target - d) * Math.min(1, dt * 0.9);
+      s += speed * dt;
+      trail.push({ s, d });
+      if (trail.length > 400) trail.shift();
+
+      if (Math.abs(d) > limit) {
+        readout.textContent = `left the lane after ${t.toFixed(1)} s`;
+        svg.classList.add('is-out');
+        pause = 1.6;
+      } else if (s > ROAD_LENGTH - 30) {
+        readout.textContent = `stayed in lane for ${t.toFixed(1)} s`;
+        pause = 1.6;
+      } else {
+        readout.textContent = `time in lane ${t.toFixed(1)} s`;
+      }
+    }
+
+    function draw() {
+      drivenEl.setAttribute('points', polyline(trail));
+      plannedEl.setAttribute('points', polyline(plan));
+      wps.forEach((c, i) => {
+        const p = plan[i + 1];
+        if (!p) return;
+        const xy = toXY(p.s, p.d);
+        c.setAttribute('cx', xy.x.toFixed(1));
+        c.setAttribute('cy', xy.y.toFixed(1));
+      });
+      const car = toXY(s, d);
+      const deg = (headingAt(s) * 180) / Math.PI;
+      ego.setAttribute('transform', `translate(${car.x.toFixed(1)} ${car.y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+      // Points near the car "light up", like a sensor sweep.
+      for (const p of pts) {
+        const near = Math.hypot(p.x - car.x, p.y - car.y) < 130;
+        p.el.classList.toggle('hit', near);
+      }
+    }
+
+    // Only animate while the scene is on screen and the tab is visible.
+    let visible = true;
+    let raf = 0;
+    let last = 0;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) loop(performance.now());
+    }).observe(svg);
+
+    function loop(now: number) {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (!visible || document.hidden || reduce.matches) {
+        raf = 0;
+        last = 0;
+        return;
+      }
+      step(dt);
+      draw();
+      raf = requestAnimationFrame(loop);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && visible && !raf) loop(performance.now());
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+      const m = svg.getScreenCTM();
+      if (!m) return;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      pointer = { x: p.x, y: p.y };
+    });
+    svg.addEventListener('pointerleave', () => (pointer = null));
+
+    reset();
+    loop(performance.now());
+  }
+</script>
+
+<style>
+  .scene {
+    margin: 0;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--paper-2) 60%, var(--paper));
+    touch-action: pan-y;
+  }
+  .road {
+    fill: none;
+    stroke: var(--road);
+    stroke-linecap: butt;
+  }
+  .kerb {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .lane {
+    fill: none;
+    stroke: var(--lane);
+    stroke-width: 2;
+    stroke-dasharray: 14 12;
+  }
+  .pts circle {
+    fill: var(--points);
+    opacity: 0.25;
+    transition: opacity 0.4s;
+  }
+  .pts circle.hit {
+    opacity: 0.85;
+  }
+  .driven {
+    fill: none;
+    stroke: var(--driven);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .planned {
+    fill: none;
+    stroke: var(--planned);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .wps circle {
+    fill: var(--planned);
+  }
+  .ego rect {
+    fill: var(--ink);
+  }
+  .ego .ego__glass {
+    fill: var(--paper);
+    opacity: 0.6;
+  }
+  .readout {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--muted);
+  }
+  .is-out .readout {
+    fill: var(--accent);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .key {
+    display: inline-block;
+    width: 1.4rem;
+    height: 0;
+    border-top: 2px dashed var(--planned);
+    margin-left: 0.4rem;
+  }
+  .key:first-child {
+    margin-left: 0;
+  }
+  .key--driven {
+    border-top: 3px solid var(--driven);
+  }
+  .hint {
+    display: none;
+    flex-basis: 100%;
+  }
+  /* The hint only makes sense with a mouse and a running animation. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .is-live .hint {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import { site } from '../site.config';
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <p>© {year} {site.name}</p>
+    <p>No cookies, no tracking.</p>
+    <p><a href="/privacy/">Privacy</a> · <a href="/imprint/">Imprint</a></p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--rule);
+    padding-block: 2rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .foot__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+  }
+  .foot p {
+    margin: 0;
+  }
+  .foot p:first-child {
+    margin-right: auto;
+  }
+</style>

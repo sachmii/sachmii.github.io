@@ -1,0 +1,101 @@
+# Experience, education and teaching. One entry per block; newest first is
+# not required, the page sorts by start date.
+# Dates: YYYY-MM-DD (the day is not shown, only month and year).
+# Leave out `end` while something is ongoing. Entries that start in the
+# future are labelled "upcoming" automatically.
+
+- id: bmw-mountain-view
+  kind: work
+  title: Intern, ADAS & Autonomous Driving
+  org: BMW Group Technology Office
+  place: Mountain View, CA
+  start: 2027-03-08
+  end: 2027-09-03
+  points:
+    - Analysis and evaluation of emerging driver-assistance and autonomous-driving technologies, technology and market research, and support for strategic partnerships.
+  todo:
+    - "Confirm this wording with BMW (Mountain View / FastLane contact) before going live."
+
+- id: bmw-fastlane
+  kind: work
+  title: FastLane Scholar
+  org: BMW Group
+  place: Munich
+  start: 2026-04-01
+  points:
+    - Talent programme for Master's students with rotations across departments.
+    - "Physical AI & Emerging Technologies: evaluating vision-language-action models on robots, data collection and teleoperation."
+    - "Built and evaluated an agent that analyses code repositories for bugs and possible fixes; rotation in semiconductor purchasing and strategy."
+  todo:
+    - "Clear the department names and robotics description with BMW before going live."
+
+- id: tum-head-tutor
+  kind: teaching
+  title: Head Tutor, Introduction to Programming
+  org: Technical University of Munich
+  start: 2026-10-01
+  points:
+    - Coordinating about 20 session tutors, teaching organisation and feedback.
+    - Teaching my own session as well, introducing students to programming and supervising them in their programming project.
+
+- id: bmw-working-student
+  kind: work
+  title: Working Student, IT for Prototype Assembly
+  org: BMW Group
+  place: Munich
+  start: 2024-07-01
+  end: 2026-03-31
+  points:
+    - Built a role-based personnel planning application (Oracle APEX, SQL, JavaScript) and extended it to a second department, supporting planning for about 100 employees.
+    - Automated processes with Python scripts.
+
+- id: tum-session-tutor
+  kind: teaching
+  title: Session Tutor, Introduction to Programming
+  org: Technical University of Munich
+  start: 2024-10-01
+  end: 2025-03-31
+  points:
+    - Taught weekly sessions in English on Java and object-oriented programming and supervised students in their programming project. Best Session Tutor award.
+
+- id: lorenzsoft
+  kind: work
+  title: Working Student, Software Development
+  org: LorenzSoft GmbH
+  start: 2023-04-01
+  end: 2023-10-31
+  points:
+    - Full-stack development and microservice APIs in C# / .NET with Azure AD, in an agile Scrum team.
+
+- id: tum-msc
+  kind: education
+  title: M.Sc. Computer Science
+  org: Technical University of Munich
+  start: 2026-04-01
+  end: 2028-09-30
+  expected: true
+  points:
+    - "Focus: AI, machine learning and robotics. Autonomous Driving (1.0), Cognitive Systems (1.0)."
+    - Deutschlandstipendium (from winter semester 2026/27) and BMW Group FastLane scholarship.
+
+- id: tum-bsc
+  kind: education
+  title: B.Sc. Computer Science
+  org: Technical University of Munich
+  start: 2022-10-01
+  end: 2026-03-31
+  points:
+    - "Final grade 1.9; thesis 1.0 (German scale, 1.0 is best). Minor in medicine."
+
+- id: school
+  kind: education
+  title: Abitur
+  org: Camerloher-Gymnasium Freising
+  start: 2014-09-01
+  end: 2022-06-30
+  points:
+    - "Grade 1.1 (German scale, 1.0 is best)."
+    - "Abitur Prize in Mathematics; school award for outstanding musical commitment."
+    - "Eight years in the school orchestra: performed in many soloist concerts, piano accompanist for singers and instrumentalists, and co-organiser of the graduation concert, where I also led choir rehearsals."
+  todo:
+    - "Check the start and end month (only the years 2014–2022 are known)."

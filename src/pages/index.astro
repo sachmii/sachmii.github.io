@@ -1,0 +1,463 @@
+---
+// The home page. Each <section> below is one block of the page; the order
+// here is the order on screen. Texts that change often (projects, news,
+// timeline, now) come from src/content and src/data; the more stable texts
+// (about, interests) are written directly here.
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import EmailLink from '../components/EmailLink.astro';
+import Todo from '../components/Todo.astro';
+import { getProjects, getNews, getPublications, getTimeline, fmtMonth, period } from '../scripts/content';
+
+const projects = await getProjects();
+const research = projects.filter((p) => p.data.kind === 'research');
+const engineering = projects.filter((p) => p.data.kind === 'engineering');
+
+const news = await Promise.all(
+  (await getNews()).map(async (n) => ({ ...n, Content: (await render(n)).Content })),
+);
+const recentNews = news.slice(0, 5);
+const olderNews = news.slice(5);
+
+const publications = await getPublications();
+const timeline = await getTimeline();
+const work = timeline.filter((t) => t.data.kind !== 'education');
+const education = timeline.filter((t) => t.data.kind === 'education');
+
+const nowEntry = await getEntry('now', 'now');
+const Now = nowEntry ? (await render(nowEntry)).Content : null;
+
+const interests = [
+  {
+    title: 'Closed-loop evaluation',
+    text: 'Open-loop scores such as ADE/FDE say little about whether a model can drive. I care about evaluations in which the model’s own decisions shape what it sees next.',
+  },
+  {
+    title: 'Vision-language-action models',
+    text: 'How well do driving and robotics VLAs transfer to vehicles, cameras and controllers they were not trained with, and what has to change when they don’t?',
+  },
+  {
+    title: 'Trustworthy AI and safety evaluation',
+    text: 'Reporting what failed and why, not just success rates, and separating failures of the model from failures of the setup around it.',
+  },
+  {
+    title: 'World models and physical AI',
+    text: 'Learned models of how a scene evolves, both as a way to plan and as a way to test systems before they reach the real world.',
+  },
+  {
+    title: 'AI in medicine',
+    text: 'Medicine was my minor, and my ALS project showed me a second field where mistakes are costly and data is scarce. I’m interested in how to build and evaluate clinical ML so that results hold for new patients, not just the test set.',
+  },
+];
+---
+
+<Base>
+  <Hero />
+
+  {
+    Now && nowEntry && (
+      <section class="now wrap" aria-labelledby="now-title">
+        <div class="now__head">
+          <h2 id="now-title" class="kicker">Now</h2>
+          <p class="now__date">updated {fmtMonth(nowEntry.data.updated)}</p>
+        </div>
+        <div class="now__body">
+          <Now />
+        </div>
+      </section>
+    )
+  }
+
+  <section id="work" class="section wrap" aria-labelledby="work-title">
+    <header class="section-head">
+      <p class="kicker">Selected work</p>
+      <h2 id="work-title">Research</h2>
+    </header>
+    {research.map((p, i) => <ProjectCard project={p} index={i + 1} />)}
+
+    {
+      engineering.length > 0 && (
+        <>
+          <h3 class="subhead">Engineering</h3>
+          <div class="eng">
+            {engineering.map((p, i) => (
+              <ProjectCard project={p} index={research.length + i + 1} />
+            ))}
+          </div>
+        </>
+      )
+    }
+  </section>
+
+  <section id="about" class="section wrap" aria-labelledby="about-title">
+    <header class="section-head">
+      <p class="kicker">About</p>
+      <h2 id="about-title">Hi, I’m Sehmuel.</h2>
+    </header>
+    <div class="about">
+      <div class="prose">
+        <p>
+          I study computer science at the Technical University of Munich and am a BMW Group FastLane scholar. In
+          my current project I connect vision-language-action models for autonomous driving to TUM’s virtual
+          research vehicle in CARLA, so that very different models can be compared under the same rules.
+        </p>
+        <p>
+          What drives me is a simple question: when can we trust a learned driving system? In research that means
+          building evaluations that show where models fail and why. The same question draws me to medicine, which
+          I took as my minor and where I worked on detecting ALS from breathing and voice recordings. In March 2027 I’ll look at the same question
+          from the industry side, assessing driver-assistance and autonomous-driving technologies at BMW’s
+          Technology Office in Mountain View.
+        </p>
+        <p>
+          Before that, I spent several years building software in industry, from planning tools for BMW’s
+          prototype assembly to microservices. I also like teaching: as a tutor I received TUM’s Best Session
+          Tutor award, and I now coordinate the tutors of the Introduction to Programming course while still
+          teaching my own session.
+        </p>
+        <Todo items={['Rewrite these paragraphs in your own voice; keep it to 3–4 sentences each.']} />
+
+        <h3>Outside the lab</h3>
+        <p>
+          Music has been a constant for me. I play piano and violin and sing, won prizes at “Jugend musiziert”, a
+          national youth music competition in Germany, and took part in two piano masterclasses. At school I spent
+          eight years in the orchestra and often accompanied other singers and instrumentalists on the piano.
+          For more than ten years I have been a choir, music and youth
+          leader in my community, organising rehearsals, concerts and multi-day youth trips. Every year since 2022
+          I have helped plan and run our Christmas concert, mostly on the musical side; in 2026 I was its music
+          coordinator, wrote the scores, led the choir rehearsals and conducted. I also play volleyball, cycle and
+          lift weights.
+        </p>
+        <p>Languages: German and Romanian (native), English (fluent).</p>
+        <Todo
+          items={[
+            'Scores: arranged or composed? Adjust the wording.',
+            'English level: CV says "advanced". Pick one and use it everywhere.',
+          ]}
+        />
+      </div>
+
+      <aside class="interests" aria-labelledby="interests-title">
+        <h3 id="interests-title" class="kicker">Research interests</h3>
+        <dl>
+          {
+            interests.map((it) => (
+              <div>
+                <dt>{it.title}</dt>
+                <dd>{it.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section id="experience" class="section wrap" aria-labelledby="exp-title">
+    <header class="section-head">
+      <p class="kicker">Experience and education</p>
+      <h2 id="exp-title">So far</h2>
+    </header>
+    <div class="cols">
+      {
+        [
+          { label: 'Work and teaching', items: work },
+          { label: 'Education', items: education },
+        ].map((col) => (
+          <div>
+            <h3 class="subhead">{col.label}</h3>
+            <ol class="timeline">
+              {col.items.map((t) => {
+                const p = period(t.data.start, t.data.end, t.data.expected);
+                return (
+                  <li>
+                    <p class="timeline__when">
+                      {p.text}
+                      {p.upcoming && <span class="chip chip--live">upcoming</span>}
+                    </p>
+                    <p class="timeline__what">
+                      <strong>{t.data.title}</strong>
+                      <span>
+                        {t.data.org}
+                        {t.data.place && `, ${t.data.place}`}
+                      </span>
+                    </p>
+                    {t.data.points.length > 0 && (
+                      <ul>
+                        {t.data.points.map((pt) => (
+                          <li>{pt}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <Todo items={t.data.todo} />
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    publications.length > 0 && (
+      <section id="publications" class="section wrap" aria-labelledby="pub-title">
+        <header class="section-head">
+          <p class="kicker">Publications</p>
+          <h2 id="pub-title">Papers and preprints</h2>
+        </header>
+        <ol class="pubs">
+          {publications.map((p) => (
+            <li>
+              <strong>{p.data.title}</strong>
+              <span>{p.data.authors}</span>
+              <span class="pubs__venue">
+                {p.data.venue}, {p.data.year}
+                {p.data.links.map((l) => (
+                  <>
+                    {' · '}
+                    <a href={l.url}>{l.label}</a>
+                  </>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  <section id="news" class="section wrap" aria-labelledby="news-title">
+    <header class="section-head">
+      <p class="kicker">News</p>
+      <h2 id="news-title">Recently</h2>
+    </header>
+    <ol class="news">
+      {
+        recentNews.map((n) => (
+          <li>
+            <time datetime={n.data.date.toISOString().slice(0, 10)}>{fmtMonth(n.data.date)}</time>
+            <div>
+              <n.Content />
+              <Todo items={n.data.todo} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      olderNews.length > 0 && (
+        <details class="news-more">
+          <summary>Earlier news</summary>
+          <ol class="news">
+            {olderNews.map((n) => (
+              <li>
+                <time datetime={n.data.date.toISOString().slice(0, 10)}>{fmtMonth(n.data.date)}</time>
+                <div>
+                  <n.Content />
+                  <Todo items={n.data.todo} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+  </section>
+
+  <section id="contact" class="section wrap contact" aria-labelledby="contact-title">
+    <p class="kicker">Contact</p>
+    <h2 id="contact-title">
+      Working on something similar, or looking for a student researcher? <EmailLink label="Write to me." />
+    </h2>
+    <p class="contact__addr"><EmailLink /></p>
+  </section>
+</Base>
+
+<style>
+  .now {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1rem 2rem;
+    padding-block: 1.75rem 2.25rem;
+  }
+  .now__date {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0.25rem 0 0;
+  }
+  .now__body :global(ul) {
+    margin: 0;
+    padding-left: 1.1rem;
+    columns: 2 22rem;
+    column-gap: 2.5rem;
+  }
+  .now__body :global(li) {
+    break-inside: avoid;
+    margin-bottom: 0.4rem;
+  }
+
+  .subhead {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+    margin: 3rem 0 0.5rem;
+  }
+  .cols .subhead {
+    margin-top: 0;
+  }
+  .eng {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .about h3 {
+    margin-top: 2rem;
+  }
+  .interests {
+    border-left: 1px solid var(--rule);
+    padding-left: clamp(1rem, 3vw, 2rem);
+  }
+  .interests dl {
+    margin: 1rem 0 0;
+  }
+  .interests dt {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+  .interests dd {
+    margin: 0.2rem 0 1.3rem;
+    font-size: 0.95rem;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+  }
+  .timeline > li {
+    padding: 1rem 0 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .timeline__when {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+  .timeline__what {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.3rem;
+  }
+  .timeline__what strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .timeline ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.95rem;
+  }
+
+  .pubs {
+    padding-left: 1.2rem;
+  }
+  .pubs li {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+  }
+  .pubs strong {
+    color: var(--ink);
+  }
+  .pubs__venue {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .news {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 48rem;
+  }
+  .news li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .news time {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding-top: 0.2rem;
+  }
+  .news :global(p) {
+    margin: 0;
+  }
+  .news-more {
+    margin-top: 1rem;
+    max-width: 48rem;
+  }
+  .news-more summary {
+    cursor: pointer;
+    color: var(--accent);
+    padding: 0.5rem 0;
+  }
+
+  .contact h2 {
+    font-size: clamp(1.75rem, 4.5vw, 3rem);
+    max-width: 22ch;
+    margin-top: 0.5rem;
+    text-wrap: balance;
+  }
+  .contact__addr {
+    margin-top: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 52rem) {
+    .now,
+    .about,
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .interests {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--rule);
+      padding-top: 1.5rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .news li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+  }
+</style>

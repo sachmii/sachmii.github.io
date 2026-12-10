@@ -1,0 +1,25 @@
+---
+// Renders the email address as a mailto link. The address is only put
+// together in the browser, so it never appears as plain text in the HTML.
+// Without JavaScript, visitors see "name [at] domain" instead.
+import { site } from '../site.config';
+
+interface Props {
+  label?: string; // custom link text; defaults to the address itself
+  class?: string;
+}
+const { label, class: className } = Astro.props;
+const { user, domain } = site.email;
+---
+
+<a class:list={['email-link', className]} data-u={user} data-d={domain} data-label={label}>
+  {label ?? `${user} [at] ${domain}`}
+</a>
+
+<script>
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a.email-link')) {
+    const addr = `${a.dataset.u}@${a.dataset.d}`;
+    a.href = `mailto:${addr}`;
+    if (!a.dataset.label) a.textContent = addr;
+  }
+</script>

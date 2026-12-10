@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg{fill:#f4efe6}.p{stroke:#2c6e8f}.d{stroke:#b23c0b}
+    @media (prefers-color-scheme: dark){.bg{fill:#14130f}.p{stroke:#6cb4d6}.d{stroke:#f08a4b}}
+  </style>
+  <rect class="bg" width="32" height="32" rx="7"/>
+  <path class="p" d="M7 27 C 10 17, 16 11, 26 7" fill="none" stroke-width="2.2" stroke-dasharray="3 2.6"/>
+  <path class="d" d="M7 27 C 11 19, 15 15, 22 14" fill="none" stroke-width="3" stroke-linecap="round"/>
+</svg>
