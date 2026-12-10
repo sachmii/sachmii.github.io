@@ -3,6 +3,7 @@
 // getStaticPaths tells Astro at build time which pages to create.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Illustration from '../../components/Illustration.astro';
 import Todo from '../../components/Todo.astro';
 import { getProjects } from '../../scripts/content';
 import { Image } from 'astro:assets';
@@ -14,7 +15,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, summary, context, period, status, tools, cover, coverAlt, links, todo } = project.data;
+const { title, summary, context, period, status, tools, cover, coverAlt, illustration, links, todo } = project.data;
 ---
 
 <Base title={`${title} · Sehmuel Wagner`} description={summary}>
@@ -54,6 +55,13 @@ const { title, summary, context, period, status, tools, cover, coverAlt, links, 
       <Todo items={todo} />
     </header>
 
+    {
+      !cover && illustration && (
+        <figure class="case__cover">
+          <Illustration kind={illustration} />
+        </figure>
+      )
+    }
     {
       cover && (
         <figure class="case__cover">

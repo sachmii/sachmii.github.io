@@ -4,6 +4,9 @@
 // timeline, now) come from src/content and src/data; the more stable texts
 // (about, interests) are written directly here.
 import { getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+// Your photo. Replace src/assets/portrait.jpg to change it (4:5 portrait works best).
+import portrait from '../assets/portrait.jpg';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -92,9 +95,18 @@ const interests = [
   </section>
 
   <section id="about" class="section wrap" aria-labelledby="about-title">
-    <header class="section-head">
-      <p class="kicker">About</p>
-      <h2 id="about-title">Hi, I’m Sehmuel.</h2>
+    <header class="section-head about-head">
+      <Image
+        class="portrait"
+        src={portrait}
+        alt="Portrait of Sehmuel Wagner in evening sunlight"
+        widths={[160, 320, 480]}
+        sizes="(max-width: 40rem) 7rem, 10rem"
+      />
+      <div>
+        <p class="kicker">About</p>
+        <h2 id="about-title">Hi, I’m Sehmuel.</h2>
+      </div>
     </header>
     <div class="about">
       <div class="prose">
@@ -310,6 +322,18 @@ const interests = [
     column-gap: 2.5rem;
   }
 
+  .about-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: clamp(1rem, 3vw, 1.75rem);
+  }
+  .portrait {
+    width: clamp(7rem, 14vw, 10rem);
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 4px;
+  }
   .about {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);

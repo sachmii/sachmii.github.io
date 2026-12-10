@@ -1,0 +1,228 @@
+---
+// Hand-drawn (well, code-drawn) illustrations for projects that have no
+// cleared photo or video yet. They are inline SVG, so they follow the
+// light/dark theme. Set `illustration: pipeline` or `illustration: audio`
+// in a project's front matter; a real `cover` image always wins.
+import { rng } from '../scripts/road';
+
+interface Props {
+  kind: 'pipeline' | 'audio';
+}
+const { kind } = Astro.props;
+
+// ---------- audio: waveform + spectrogram (deterministic, built at build time)
+const r = rng(11);
+const W = 560;
+const x0 = 40;
+const wave: string[] = [];
+for (let i = 0; i <= 280; i++) {
+  const t = i / 280;
+  // quiet breath, then a sustained whistle, then breath again
+  const env = 0.15 + 0.85 * Math.exp(-Math.pow((t - 0.55) / 0.18, 2));
+  const y = 105 + Math.sin(i * 0.9) * 38 * env * (0.75 + r() * 0.5);
+  wave.push(`${(x0 + t * W).toFixed(1)},${y.toFixed(1)}`);
+}
+const cols = 56;
+const rows = 14;
+const cells: { x: number; y: number; o: number }[] = [];
+for (let c = 0; c < cols; c++) {
+  const t = c / (cols - 1);
+  const burst = Math.exp(-Math.pow((t - 0.55) / 0.18, 2));
+  for (let row = 0; row < rows; row++) {
+    const tone = Math.exp(-Math.pow((row - 4) / 0.9, 2)) * burst; // fundamental
+    const harm = Math.exp(-Math.pow((row - 9) / 0.8, 2)) * burst * 0.45; // overtone
+    const noise = r() * 0.18 * (row > 6 ? 1 : 0.6);
+    cells.push({ x: x0 + c * (W / cols), y: 200 + (rows - 1 - row) * 10, o: Math.min(0.95, 0.06 + tone + harm + noise) });
+  }
+}
+---
+
+{
+  kind === 'pipeline' && (
+    <svg class="ill" viewBox="0 0 640 400" role="img" aria-labelledby="ill-pipeline">
+      <title id="ill-pipeline">
+        Diagram of the closed loop: the camera image goes to a swappable vision-language-action model, which
+        plans a trajectory; the Autoware controller turns it into steering and speed for the virtual research
+        vehicle in CARLA, whose next camera image goes back to the model.
+      </title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="ill-head" />
+        </marker>
+      </defs>
+
+      <!-- boxes -->
+      <g class="box">
+        <rect x="30" y="60" width="160" height="110" rx="6" />
+        <rect x="240" y="60" width="160" height="110" rx="6" />
+        <rect x="450" y="60" width="160" height="110" rx="6" />
+        <rect x="450" y="250" width="160" height="100" rx="6" />
+        <rect x="30" y="250" width="160" height="100" rx="6" />
+      </g>
+
+      <!-- 1 camera: a tiny road in perspective -->
+      <path d="M70 152 L104 90 M150 152 L116 90" class="ill-line" />
+      <path d="M110 150 L110 138 M110 128 L110 118 M110 110 L110 102" class="ill-dash" />
+      <text x="110" y="52" class="ill-label">camera image</text>
+
+      <!-- 2 model: stacked cards = swappable models -->
+      <rect x="282" y="96" width="84" height="56" rx="4" class="card c3" />
+      <rect x="276" y="90" width="84" height="56" rx="4" class="card c2" />
+      <rect x="270" y="84" width="84" height="56" rx="4" class="card c1" />
+      <text x="312" y="117" class="ill-mono">VLA</text>
+      <text x="320" y="52" class="ill-label">swappable model</text>
+
+      <!-- 3 plan: waypoints -->
+      <path d="M470 155 C 500 140, 540 110, 590 80" class="ill-plan" />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
+        const t = (k + 1) / 8;
+        const x = 470 + t * 120;
+        const y = 155 - Math.pow(t, 1.4) * 75;
+        return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.2" class="ill-wp" />;
+      })}
+      <text x="530" y="52" class="ill-label">planned trajectory</text>
+
+      <!-- 4 controller -->
+      <circle cx="530" cy="300" r="26" class="ill-line" />
+      <path d="M504 300 H556 M530 300 V326" class="ill-line" />
+      <circle cx="530" cy="300" r="5" class="ill-dot" />
+      <text x="530" y="372" class="ill-label">Autoware controller</text>
+
+      <!-- 5 vehicle in CARLA -->
+      <path d="M50 330 C 90 310, 130 300, 175 270" class="ill-road" />
+      <path d="M50 330 C 90 310, 130 300, 175 270" class="ill-driven" />
+      <g transform="translate(112 303) rotate(-27)">
+        <rect x="-15" y="-8" width="30" height="16" rx="3" class="ill-car" />
+      </g>
+      <text x="110" y="372" class="ill-label">vEDGAR in CARLA</text>
+
+      <!-- arrows -->
+      <path d="M192 115 H236" class="ill-arrow" marker-end="url(#arr)" />
+      <path d="M402 115 H446" class="ill-arrow" marker-end="url(#arr)" />
+      <path d="M530 172 V246" class="ill-arrow" marker-end="url(#arr)" />
+      <path d="M448 300 H194" class="ill-arrow" marker-end="url(#arr)" />
+      <path d="M110 248 V174" class="ill-arrow" marker-end="url(#arr)" />
+      <text x="320" y="290" class="ill-mono ill-loop">closed loop</text>
+    </svg>
+  )
+}
+
+{
+  kind === 'audio' && (
+    <svg class="ill" viewBox="0 0 640 400" role="img" aria-labelledby="ill-audio">
+      <title id="ill-audio">
+        Sketch of an audio recording: a waveform that grows louder during a whistle, and below it a spectrogram
+        with a bright band at the whistle's pitch, the kind of signal the classifiers learn from.
+      </title>
+      <text x="40" y="48" class="ill-label ill-left">recording</text>
+      <polyline points={wave.join(' ')} class="ill-wave" />
+      <text x="40" y="188" class="ill-label ill-left">spectrogram</text>
+      <g>
+        {cells.map((c) => (
+          <rect x={c.x.toFixed(1)} y={c.y} width={(W / cols - 1.5).toFixed(1)} height="8.5" class="ill-cell" opacity={c.o.toFixed(2)} />
+        ))}
+      </g>
+      <text x="40" y="372" class="ill-mono ill-left">features → classifier → screening score</text>
+    </svg>
+  )
+}
+
+<style>
+  .ill {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: var(--paper-2);
+  }
+  .box rect {
+    fill: var(--paper);
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .ill-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+  .ill .ill-left {
+    text-anchor: start;
+  }
+  .ill-mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--ink);
+    text-anchor: middle;
+  }
+  .ill-loop {
+    fill: var(--accent);
+    font-size: 12px;
+  }
+  .ill-line {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .ill-dash {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2;
+  }
+  .ill-dot,
+  .ill-car {
+    fill: var(--ink);
+  }
+  .card {
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .c1 {
+    fill: var(--paper);
+    stroke: var(--ink-2);
+  }
+  .c2 {
+    fill: var(--paper-2);
+  }
+  .c3 {
+    fill: var(--paper-2);
+    opacity: 0.6;
+  }
+  .ill-plan {
+    fill: none;
+    stroke: var(--planned);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .ill-wp {
+    fill: var(--planned);
+  }
+  .ill-road {
+    fill: none;
+    stroke: var(--road);
+    stroke-width: 34;
+  }
+  .ill-driven {
+    fill: none;
+    stroke: var(--driven);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .ill-arrow {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+  .ill-head {
+    fill: var(--muted);
+  }
+  .ill-wave {
+    fill: none;
+    stroke: var(--driven);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .ill-cell {
+    fill: var(--planned);
+  }
+</style>

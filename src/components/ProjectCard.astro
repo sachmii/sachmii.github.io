@@ -2,6 +2,7 @@
 // One project on the home page. Research projects get a large card with
 // image space; engineering projects a compact row.
 import { Image } from 'astro:assets';
+import Illustration from './Illustration.astro';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
   index: number;
 }
 const { project, index } = Astro.props;
-const { title, summary, context, period, status, kind, tools, cover, coverAlt } = project.data;
+const { title, summary, context, period, status, kind, tools, cover, coverAlt, illustration } = project.data;
 const href = `/projects/${project.id}/`;
 const large = kind === 'research';
 ---
@@ -20,6 +21,8 @@ const large = kind === 'research';
       <a class="card__media" href={href} tabindex="-1" aria-hidden="true">
         {cover ? (
           <Image src={cover} alt={coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(max-width: 52rem) 100vw, 50vw" />
+        ) : illustration ? (
+          <Illustration kind={illustration} />
         ) : (
           <span class="card__placeholder">Case study {String(index).padStart(2, '0')}</span>
         )}

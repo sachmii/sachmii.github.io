@@ -9,6 +9,7 @@ status: completed
 kind: research
 order: 2
 tools: [Python, scikit-learn, openSMILE (eGeMAPS), wav2vec 2.0]
+illustration: audio
 links: []
 todo:
   - "Can the dataset be named? Add it under Approach if yes."

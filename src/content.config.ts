@@ -23,6 +23,8 @@ const projects = defineCollection({
       tools: z.array(z.string()).default([]),
       cover: image().optional(), // image in src/assets/, gets optimised
       coverAlt: z.string().optional(),
+      // Drawn fallback when there is no cleared cover image: 'pipeline' or 'audio'.
+      illustration: z.enum(['pipeline', 'audio']).optional(),
       links: z
         .array(z.object({ label: z.string(), url: z.string().url() }))
         .default([]),

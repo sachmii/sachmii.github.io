@@ -9,6 +9,7 @@ status: ongoing
 kind: research
 order: 1
 tools: [Python, PyTorch, Hugging Face Transformers, CARLA, ROS 2 Humble, Autoware, Docker]
+illustration: pipeline
 links: []
 todo:
   - "Clear with supervisor before going live: wording of the result, any CARLA clips/GIFs, link to code."

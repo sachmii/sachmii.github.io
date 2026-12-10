@@ -34,7 +34,7 @@ npm run preview    # serves dist/ locally: exactly what goes live, without TODOs
 
 ```
 astro.config.mjs          Base configuration (domain, static output)
-src/site.config.ts        Personal data: name, email, links, CV, photo
+src/site.config.ts        Personal data: name, email, links, CV
 src/content.config.ts     Which fields each content file must have (schemas)
 
 src/content/projects/*.md Projects as case studies (one file = one project page)
@@ -100,6 +100,9 @@ gives a large card with an image area, `kind: engineering` a compact one. `order
 **Images and videos in projects:**
 - Cover image: put it in `src/assets/` and set `cover: ../../assets/carla.jpg` and `coverAlt: "…"` in the
   front matter. Astro generates suitable sizes automatically.
+- Without a cover, `illustration: pipeline` or `illustration: audio` shows a drawn diagram
+  (`src/components/Illustration.astro`). A real cover always takes precedence.
+- Portrait: replace `src/assets/portrait.jpg` (4:5 works best; strip location metadata first).
 - GIFs and videos: put them in `public/media/` and write directly in the Markdown:
   ```html
   <figure>

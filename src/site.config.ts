@@ -23,6 +23,4 @@ export const site = {
   // Use a web version WITHOUT phone number and home address.
   cvFile: 'cv.pdf',
 
-  // Optional portrait, e.g. 'portrait.jpg' in public/. Empty = no photo.
-  photo: '',
 } as const;
