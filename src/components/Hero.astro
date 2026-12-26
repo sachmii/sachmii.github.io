@@ -14,15 +14,15 @@ const { github, linkedin, scholar } = site.links;
 
 <section class="hero wrap" aria-labelledby="hero-name">
   <div class="hero__text">
-    <p class="kicker">M.Sc. Computer Science · TU Munich · BMW Group FastLane</p>
+    <p class="kicker">M.Sc. Computer Science · TU Munich · BMW Group FastLane scholar</p>
     <h1 id="hero-name">Sehmuel Wagner</h1>
     <p class="hero__question">
       How do we know a driving model is <em>ready to be trusted</em>?
     </p>
     <p class="hero__intro">
-      I put vision-language-action models for autonomous driving into a simulated research vehicle and
-      measure what happens when their plans meet a real controller: where they hold up, where they drift,
-      and how much of the result belongs to the model rather than the setup around it.
+      I put vision-language-action models for autonomous driving into a simulated research vehicle and let
+      them drive. Where do they hold up, where do they drift, and is it the model that fails or the setup
+      around it?
     </p>
     <ul class="hero__links">
       <li><EmailLink label="Email" /></li>
@@ -62,6 +62,7 @@ const { github, linkedin, scholar } = site.links;
   .hero__question em {
     color: var(--accent);
     font-style: italic;
+    padding-right: 0.06em; /* keeps the slanted d off the question mark */
   }
   .hero__intro {
     max-width: 34rem;

@@ -1,12 +1,12 @@
 ---
 // Hand-drawn (well, code-drawn) illustrations for projects that have no
 // cleared photo or video yet. They are inline SVG, so they follow the
-// light/dark theme. Set `illustration: pipeline` or `illustration: audio`
+// light/dark theme. Set `illustration: pipeline`, `audio` or `access`
 // in a project's front matter; a real `cover` image always wins.
 import { rng } from '../scripts/road';
 
 interface Props {
-  kind: 'pipeline' | 'audio';
+  kind: 'pipeline' | 'audio' | 'access';
 }
 const { kind } = Astro.props;
 
@@ -124,6 +124,39 @@ for (let c = 0; c < cols; c++) {
       </g>
       <line x1="40" x2="40" y1="60" y2="345" class="ill-playhead" />
       <text x="40" y="372" class="ill-mono ill-left">features → classifier → screening score</text>
+    </svg>
+  )
+}
+
+{
+  kind === 'access' && (
+    <svg class="ill" viewBox="0 0 640 400" role="img" aria-labelledby="ill-access">
+      <title id="ill-access">
+        Sketch of the two parts of the project: roles from admin to professor to employee, each with access to
+        the research group, and the life of an application's data from export to warning email to deletion.
+      </title>
+      <text x="40" y="48" class="ill-label ill-left">roles and permissions</text>
+      <g class="box">
+        <rect x="40" y="70" width="150" height="56" rx="6" />
+        <rect x="245" y="70" width="150" height="56" rx="6" />
+        <rect x="450" y="70" width="150" height="56" rx="6" />
+        <rect x="40" y="166" width="560" height="50" rx="6" />
+      </g>
+      <text x="115" y="103" class="ill-mono">admin</text>
+      <text x="320" y="103" class="ill-mono">professor</text>
+      <text x="525" y="103" class="ill-mono">employee</text>
+      <text x="320" y="196" class="ill-mono">research group</text>
+      <path d="M115 128 V164 M320 128 V164 M525 128 V164" class="ill-arrow" />
+      <text x="40" y="262" class="ill-label ill-left">personal data</text>
+      <path d="M60 310 H580" class="ill-driven" />
+      <circle cx="60" cy="310" r="7" class="ill-dot" />
+      <circle cx="233" cy="310" r="7" class="ill-wp" style="--i: 0" />
+      <circle cx="407" cy="310" r="7" class="ill-wp" style="--i: 2" />
+      <circle cx="580" cy="310" r="7" class="ill-dot" />
+      <text x="60" y="345" class="ill-label">stored</text>
+      <text x="233" y="345" class="ill-label">export</text>
+      <text x="407" y="345" class="ill-label">warning email</text>
+      <text x="580" y="345" class="ill-label">deleted</text>
     </svg>
   )
 }

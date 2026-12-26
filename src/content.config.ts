@@ -5,8 +5,9 @@ import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// Open items you want to see while editing locally (npm run dev), but never
-// on the live site. Example: todo: ["Ask supervisor before publishing the GIF"]
+// Reminders shown only in `npm run dev`. The repository is public, so `todo`
+// and `draft` hide text on the website but NOT on GitHub: keep anything
+// internal in INTERNAL-NOTES.local.md instead. Example: todo: ["Add alt text"]
 const todo = z.array(z.string()).default([]);
 
 const projects = defineCollection({
@@ -23,8 +24,8 @@ const projects = defineCollection({
       tools: z.array(z.string()).default([]),
       cover: image().optional(), // image in src/assets/, gets optimised
       coverAlt: z.string().optional(),
-      // Drawn fallback when there is no cleared cover image: 'pipeline' or 'audio'.
-      illustration: z.enum(['pipeline', 'audio']).optional(),
+      // Drawn fallback when there is no cleared cover image: 'pipeline', 'audio' or 'access'.
+      illustration: z.enum(['pipeline', 'audio', 'access']).optional(),
       links: z
         .array(z.object({ label: z.string(), url: z.string().url() }))
         .default([]),

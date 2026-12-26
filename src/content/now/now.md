@@ -1,6 +1,7 @@
 ---
-updated: 2026-12-10
+updated: 2026-12-26
 ---
-- Fine-tuning selected driving models on the EDGAR sensor setup and adding LiDAR-based models to the framework.
-- Getting ready to evaluate the main model comparison of my project in January.
+- Training: fine-tuning selected driving VLAs on the EDGAR sensor setup.
+- Adding LiDAR-based models to the framework.
+- Evaluating the main model comparison in January.
 - Preparing for my internship in Mountain View in March.

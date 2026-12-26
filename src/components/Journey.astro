@@ -42,7 +42,7 @@ const stops = items.map((t) => {
 
   <div class="body">
     <div class="road" aria-hidden="true">
-      <span class="road__end road__end--top">now</span>
+      <span class="road__end road__end--top">{stops[0]?.p.upcoming ? 'next' : 'now'}</span>
       <svg class="car" viewBox="0 0 16 28" width="16" height="28">
         <rect x="1" y="1" width="14" height="26" rx="4"></rect>
         <rect class="car__glass" x="3" y="17" width="10" height="5" rx="1.5"></rect>
@@ -53,7 +53,7 @@ const stops = items.map((t) => {
     <ol class="stops">
       {
         stops.map(({ t, year, firstOfYear, p }) => (
-          <li data-kind={t.data.kind} data-year={year} class:list={{ 'show-year': firstOfYear }}>
+          <li data-kind={t.data.kind} data-year={year} data-upcoming={p.upcoming ? '' : undefined} class:list={{ 'show-year': firstOfYear }}>
             <span class="post" aria-hidden="true">
               {year}
             </span>
@@ -92,6 +92,7 @@ const stops = items.map((t) => {
     const body = root.querySelector<HTMLElement>('.body')!;
     const car = root.querySelector<SVGSVGElement>('.car')!;
     const filters = root.querySelector<HTMLElement>('.filters')!;
+    const topLabel = root.querySelector<HTMLElement>('.road__end--top')!;
     const buttons = Array.from(filters.querySelectorAll<HTMLButtonElement>('button'));
 
     // Filter buttons
@@ -108,6 +109,8 @@ const stops = items.map((t) => {
           li.classList.toggle('show-year', first);
           if (show) lastYear = li.dataset.year!;
         }
+        const top = stops.find((li) => !li.hidden);
+        topLabel.textContent = top?.dataset.upcoming !== undefined ? 'next' : 'now';
         update();
       });
     }

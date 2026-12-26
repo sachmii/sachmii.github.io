@@ -1,7 +1,7 @@
 ---
 // The CV, built from the same content as the rest of the site (timeline,
-// projects), styled for A4. `npm run cv` prints this page to public/cv.pdf.
-// Only edit the skills list here; everything else comes from src/content and
+// projects), styled for A4. `npm run export` prints this page to public/cv.pdf.
+// Only edit the skills and the music section here; everything else comes from src/content and
 // src/data, so the CV never disagrees with the website.
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/inter';
@@ -10,7 +10,9 @@ import { site } from '../site.config';
 import { getProjects, getTimeline, period } from '../scripts/content';
 
 const timeline = await getTimeline();
-const education = timeline.filter((t) => t.data.kind === 'education');
+// School goes last, so research and work experience come first.
+const education = timeline.filter((t) => t.data.kind === 'education' && t.id !== 'school');
+const school = timeline.filter((t) => t.id === 'school');
 const work = timeline.filter((t) => t.data.kind === 'work');
 const teaching = timeline.filter((t) => t.data.kind === 'teaching');
 
@@ -24,9 +26,9 @@ const engineering = projects.filter((p) => p.data.kind === 'engineering');
 
 const skills = [
   ['AI / ML', 'Python, PyTorch, Hugging Face Transformers, openSMILE, wav2vec 2.0, scikit-learn'],
-  ['Systems', 'CARLA, vEDGAR, Autoware, ROS 2, Docker, Kubernetes, Azure, GitHub Actions'],
+  ['Systems', 'CARLA, vEDGAR, Autoware, ROS 2, Docker, Kubernetes, Terraform, Azure, GitHub Actions'],
   ['Programming', 'Java, C/C++, C#, SQL, JavaScript/TypeScript'],
-  ['Languages', 'German and Romanian (native), English (advanced)'],
+  ['Languages', 'German and Romanian (native), English (C1)'],
 ];
 
 const email = `${site.email.user}@${site.email.domain}`;
@@ -173,6 +175,35 @@ const when = (t: (typeof timeline)[number]) => {
       </section>
 
       <section>
+        <h2>School</h2>
+        {
+          school.map((t) => (
+            <article class="item">
+              <div class="row">
+                <h3>
+                  {t.data.title} <span>· {t.data.org}</span>
+                </h3>
+                <p class="when">{when(t)}</p>
+              </div>
+              {t.data.points.map((p) => (
+                <p>{p}</p>
+              ))}
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Music and volunteering</h2>
+        <article class="item">
+          <ul>
+            <li>Choir, music and youth leader in my community for more than ten years: rehearsals, concerts and multi-day youth trips.</li>
+            <li>Piano, violin and singing; prizes at “Jugend musiziert”, Germany’s national youth music competition.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section>
         <h2>Skills</h2>
         <dl class="skills">
           {
@@ -292,6 +323,10 @@ const when = (t: (typeof timeline)[number]) => {
     flex: 1;
     height: 1px;
     background: var(--rule);
+  }
+  /* Never leave a heading alone at the bottom of a page. */
+  h2 {
+    break-after: avoid;
   }
   .item {
     margin-bottom: 3mm;

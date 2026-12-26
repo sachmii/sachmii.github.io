@@ -1,5 +1,6 @@
 # Experience, education and teaching. One entry per block; newest first is
 # not required, the page sorts by start date.
+# This file is public on GitHub: keep unconfirmed wording in INTERNAL-NOTES.local.md.
 # Dates: YYYY-MM-DD (the day is not shown, only month and year).
 # Leave out `end` while something is ongoing. Entries that start in the
 # future are labelled "upcoming" automatically.
@@ -11,11 +12,6 @@
   place: Mountain View, CA
   start: 2027-03-08
   end: 2027-09-03
-  # Uncomment once BMW has confirmed the wording:
-  # points:
-  #   - Analysis and evaluation of emerging driver-assistance and autonomous-driving technologies, technology and market research, and support for strategic partnerships.
-  todo:
-    - "Confirm the commented-out description with BMW (Mountain View / FastLane contact), then uncomment it."
 
 - id: bmw-fastlane
   kind: work
@@ -24,7 +20,7 @@
   place: Munich
   start: 2026-04-01
   points:
-    - Talent programme for Master's students with rotations across departments.
+    - BMW’s talent programme for Master’s students, with rotations across departments.
     - "Physical AI & Emerging Technologies: evaluating vision-language-action models on robots, data collection and teleoperation."
     - "Built and evaluated an agent that analyses code repositories for bugs and possible fixes; rotation in semiconductor purchasing and strategy."
 
@@ -34,8 +30,8 @@
   org: Technical University of Munich
   start: 2026-10-01
   points:
-    - Coordinating about 20 session tutors, teaching organisation and feedback.
-    - Teaching my own session as well, introducing students to programming and supervising them in their programming project.
+    - Coordinating about 20 session tutors, including teaching organisation and feedback.
+    - Teaching my own session alongside.
 
 - id: bmw-working-student
   kind: work
@@ -55,7 +51,8 @@
   start: 2024-10-01
   end: 2025-03-31
   points:
-    - Taught weekly sessions in English on Java and object-oriented programming and supervised students in their programming project. Best Session Tutor award.
+    - Received the Best Session Tutor award.
+    - Taught weekly sessions in English on Java and object-oriented programming and supervised student projects.
 
 - id: lorenzsoft
   kind: work
@@ -74,7 +71,7 @@
   end: 2028-09-30
   expected: true
   points:
-    - "Focus: AI, machine learning and robotics. Autonomous Driving (1.0), Cognitive Systems (1.0)."
+    - "Focus: AI, machine learning and robotics. Top grade (1.0) in Autonomous Driving and Cognitive Systems."
     - Deutschlandstipendium scholar.
 
 - id: tum-bsc
@@ -84,7 +81,7 @@
   start: 2022-10-01
   end: 2026-03-31
   points:
-    - "Final grade 1.9; thesis 1.0 (German scale, 1.0 is best). Minor in medicine."
+    - "Final grade 1.9, thesis 1.0 (German scale, 1.0 is best). Minor in medicine."
 
 - id: school
   kind: education
@@ -93,6 +90,4 @@
   start: 2014-09-01
   end: 2022-06-24
   points:
-    - "Grade 1.1 (German scale, 1.0 is best)."
-    - "Abitur Prize in Mathematics; school award for outstanding musical commitment."
-    - "Eight years in the school orchestra: performed in many soloist concerts, piano accompanist for singers and instrumentalists, and co-organiser of the graduation concert, where I also led choir rehearsals."
+    - "Grade 1.1. Abitur Prize in Mathematics and school award for outstanding musical commitment."

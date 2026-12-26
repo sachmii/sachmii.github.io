@@ -1,16 +1,18 @@
 ---
 title: DocApply
 summary: >-
-  Research-group administration, role-based access and privacy features for TUM's doctoral application
+  Research-group administration, role-based access and privacy features for TUM’s doctoral application
   portal.
-context: Bachelor's thesis · TUM (project then called TUMApply)
-period: 2025 – 2026
+context: Bachelor’s thesis · TUM (project then called TUMApply)
+period: Sep 2025 – Mar 2026
 status: completed
 kind: engineering
 order: 3
 tools: [Java, Spring Boot, Spring Security, Angular, TypeScript]
+illustration: access
 links:
   - { label: "Code on GitHub", url: "https://github.com/ls1intum/doc-apply" }
+  - { label: "My pull requests", url: "https://github.com/ls1intum/doc-apply/pulls?q=is%3Apr+author%3Asachmii+is%3Amerged" }
 ---
 
 ## Problem
@@ -21,14 +23,17 @@ administrators. They also involve a lot of personal data, which has to be handle
 ## Approach
 
 The portal is a client-server application with a Spring Boot backend and an Angular frontend, developed by
-a team. My thesis added administration features for research groups and a role-based access model with
-hierarchical permissions, and put privacy by design into practice: users can export their data, and data is
-retained and deleted automatically according to defined rules.
+a team. My thesis added two things:
+
+- **Administration and access:** admins create and manage research groups, departments and schools, and a
+  role-based model with hierarchical permissions controls who sees what.
+- **Privacy by design:** users can export their data. Closed applications are deleted after six months and
+  inactive accounts after a retention period, with a warning email first.
 
 ## My role
 
-I designed and implemented these features end to end, from the API to the user interface, as part of the
-development team.
+I designed and implemented these features end to end, from the API to the user interface, and contributed
+more than 70 merged pull requests to the team’s codebase.
 
 ## Result
 

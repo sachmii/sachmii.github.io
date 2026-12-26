@@ -34,23 +34,15 @@ const Now = nowEntry ? (await render(nowEntry)).Content : null;
 const interests = [
   {
     title: 'Closed-loop evaluation',
-    text: 'Open-loop scores such as ADE/FDE say little about whether a model can drive. I care about evaluations in which the model’s own decisions shape what it sees next.',
+    text: 'Open-loop scores such as ADE/FDE say little about whether a model can drive. I care about tests in which its own decisions shape what it sees next, and about reporting what failed, not just success rates.',
   },
   {
-    title: 'Vision-language-action models',
-    text: 'How well do driving and robotics VLAs transfer to vehicles, cameras and controllers they were not trained with, and what has to change when they don’t?',
-  },
-  {
-    title: 'Trustworthy AI and safety evaluation',
-    text: 'Reporting what failed and why, not just success rates, and separating failures of the model from failures of the setup around it.',
-  },
-  {
-    title: 'World models and physical AI',
-    text: 'Learned models of how a scene evolves, both as a way to plan and as a way to test systems before they reach the real world.',
+    title: 'Transfer of VLA models',
+    text: 'How well do driving and robotics models cope with vehicles, cameras and controllers they were not trained with, and what does fine-tuning fix?',
   },
   {
     title: 'AI in medicine',
-    text: 'Medicine was my minor, and my ALS project showed me a second field where mistakes are costly and data is scarce. I’m interested in how to build and evaluate clinical ML so that results hold for new patients, not just the test set.',
+    text: 'Another field where mistakes are costly and data is scarce. How do we build and evaluate models so that results hold for new patients, not just the test set?',
   },
 ];
 ---
@@ -110,22 +102,20 @@ const interests = [
     <div class="about">
       <div class="prose">
         <p>
-          I study computer science at the Technical University of Munich and am a BMW Group FastLane scholar. In
-          my current project I connect vision-language-action models for autonomous driving to TUM’s virtual
-          research vehicle in CARLA, so that very different models can be compared under the same rules.
+          I’m a Master’s student in computer science at the Technical University of Munich and a scholar in FastLane,
+          BMW Group’s talent programme for Master’s students. At TUM I work on driving models in simulation; at BMW
+          I have evaluated vision-language-action models on robots.
         </p>
         <p>
-          What drives me is a simple question: when can we trust a learned driving system? In research that means
-          building evaluations that show where models fail and why. The same question draws me to medicine, which
-          I took as my minor and where I worked on detecting ALS from breathing and voice recordings. In March
-          2027 I’ll take it to the industry side, with an internship in ADAS and autonomous driving at BMW’s
-          Technology Office in Mountain View.
+          Medicine was my minor, and it shaped how I look at AI. In a project on ALS I explored whether audio
+          recordings could help with screening, and learned how carefully a good-looking number has to be read. I
+          bring the same caution to autonomous driving. In March 2027 I’m joining the BMW Group Technology Office in
+          Mountain View as an intern in ADAS and autonomous driving.
         </p>
         <p>
-          Before that, I spent several years building software in industry, from planning tools for BMW’s
-          prototype assembly to microservices. I also like teaching: as a tutor I received TUM’s Best Session
-          Tutor award, and I now coordinate the tutors of the Introduction to Programming course while still
-          teaching my own session.
+          I also build software: over two years as a working student, from microservices to a planning tool for BMW’s
+          prototype assembly. And I like teaching. I received TUM’s Best Session Tutor award, and now coordinate about
+          20 tutors of the Introduction to Programming course while still teaching my own session.
         </p>
 
         <h3 class="music-head">
@@ -136,14 +126,12 @@ const interests = [
           </svg>
         </h3>
         <p>
-          Music has been a constant for me. I play piano and violin and sing, won prizes at “Jugend musiziert”, a
-          national youth music competition in Germany, and took part in two piano masterclasses.
-          For more than ten years I have been a choir, music and youth
-          leader in my community, organising rehearsals, concerts and multi-day youth trips. Every year since 2022
-          I have helped plan and run our Christmas concert, mostly on the musical side. I also play volleyball, cycle
-          and lift weights.
+          I play piano and violin, sing, and won prizes at “Jugend musiziert”, Germany’s national youth music
+          competition. For more than ten years I have led choirs, music and youth groups in my community, and since
+          2022 I have helped put on our Christmas concert every year. Otherwise you’ll find me playing volleyball,
+          cycling or lifting weights.
         </p>
-        <p>Languages: German and Romanian (native), English (advanced).</p>
+        <p>Languages: German and Romanian (native), English (C1).</p>
       </div>
 
       <aside class="interests" aria-labelledby="interests-title">
@@ -165,7 +153,7 @@ const interests = [
   <section id="experience" class="section wrap" aria-labelledby="exp-title">
     <header class="section-head">
       <p class="kicker">Experience and education</p>
-      <h2 id="exp-title">So far</h2>
+      <h2 id="exp-title">The road so far, and ahead</h2>
     </header>
     <Journey items={timeline} />
   </section>

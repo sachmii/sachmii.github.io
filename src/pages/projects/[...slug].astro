@@ -57,7 +57,7 @@ const { title, summary, context, period, status, tools, cover, coverAlt, illustr
 
     {
       !cover && illustration && (
-        <figure class="case__cover">
+        <figure class="case__cover case__cover--drawn">
           <Illustration kind={illustration} />
         </figure>
       )
@@ -129,6 +129,9 @@ const { title, summary, context, period, status, tools, cover, coverAlt, illustr
   }
   .case__cover {
     margin: 0 0 2.5rem;
+  }
+  .case__cover--drawn {
+    max-width: 48rem;
   }
   .case__body :global(h2:first-child) {
     margin-top: 0;

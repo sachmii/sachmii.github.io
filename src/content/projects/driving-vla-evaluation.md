@@ -2,7 +2,7 @@
 title: Putting driving VLAs in the loop
 summary: >-
   A model-agnostic framework that runs vision-language-action models for autonomous driving in closed loop
-  on TUM's virtual research vehicle, so that different models can be compared under the same rules.
+  on TUM’s virtual research vehicle, so that different models can be compared under the same rules.
 context: Interdisciplinary project · TUM, Professorship of Autonomous Vehicle Systems (Prof. Johannes Betz)
 period: Aug 2026 – present
 status: ongoing
@@ -11,18 +11,14 @@ order: 1
 tools: [Python, PyTorch, Hugging Face Transformers, CARLA, ROS 2 Humble, Autoware, Docker]
 illustration: pipeline
 links: []
-todo:
-  - "Clear with supervisor before going live: wording of the result, any CARLA clips/GIFs, link to code."
-  - "After clearance, re-add under Approach: A first comparison collected 160 valid drives across four scenarios and two lateral controllers."
-  - "Add one result sentence after the main comparison (planned for January 2027)."
 ---
 
 ## Problem
 
 Vision-language-action (VLA) models for driving are usually trained and benchmarked on their own datasets,
-sensor setups and simulators. Whether they still drive sensibly when placed in a different vehicle, with a
-different camera and a real vehicle controller, is much less clear. And when such a model fails in closed
-loop, it is often hard to say whether the model, the integration or the controller is to blame.
+sensor setups and simulators. Whether they still drive sensibly in a different vehicle, with a different
+camera and a real vehicle controller, is much less clear. And when such a model fails in closed loop, it is
+often hard to say whether the model, the integration or the controller is to blame.
 
 ## Approach
 
@@ -31,23 +27,19 @@ CARLA. Vehicle control runs through ROS 2 and Autoware. Each model sits behind t
 trajectory interfaces and runs in its own isolated process, so models can be swapped without touching the
 rest of the pipeline. Every run is recorded and can be replayed offline.
 
-All models are tested under the same rules, fixed before each comparison (scenarios, controllers, stop criteria and
-limits), and every run reports separately whether the data was valid, whether inference worked and how the
-drive ended. The main measure is simple: how long does the car stay in its own lane?
-
-Four models currently run through the same pipeline in closed loop (ReCogDrive, CoWorld, AUGUstus and
-SimLingo); AutoVLA runs offline.
+Scenarios, controllers, stop criteria and limits are fixed before each comparison. Every run reports
+separately whether the data was valid, whether inference worked and how the drive ended. The main measure
+is simple: how long does the car stay in its own lane?
 
 ## My role
 
-Concept and system design, experiment design, running the experiments and analysis. The implementation is
-AI-assisted; I wrote the fine-tuning code myself.
+I designed the system and the experiments, run the experiments and analyse the results. I wrote the
+fine-tuning code myself; the framework code is written with AI assistance.
 
-## Result
+## Where it stands
 
-The main comparison is being evaluated and will be summarised here in early 2027.
-
-## What's next
-
-- Fine-tuning selected models on the EDGAR sensor setup and evaluating them again in CARLA.
-- Integrating LiDAR-based driving models.
+- **Running:** four models drive through the same pipeline in closed loop (ReCogDrive, CoWorld, AUGUstus
+  and SimLingo). AutoVLA runs offline.
+- **In progress:** fine-tuning selected models on the EDGAR sensor setup and integrating LiDAR-based models.
+- **Next:** evaluating the main comparison in January 2027, then testing the fine-tuned models in CARLA.
+  Results will be summarised here.

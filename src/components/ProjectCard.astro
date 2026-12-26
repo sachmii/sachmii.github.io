@@ -1,6 +1,6 @@
 ---
-// One project on the home page. Research projects get a large card with
-// image space; engineering projects a compact row.
+// One project on the home page. Research projects get a large card with the
+// image beside the text; engineering projects a smaller one, image on top.
 import { Image } from 'astro:assets';
 import Illustration from './Illustration.astro';
 import type { CollectionEntry } from 'astro:content';
@@ -17,7 +17,7 @@ const large = kind === 'research';
 
 <article class:list={['card', { 'card--large': large }]}>
   {
-    large && (
+    (large || cover || illustration) && (
       <a class="card__media" href={href} tabindex="-1" aria-hidden="true">
         {cover ? (
           <Image src={cover} alt={coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(max-width: 52rem) 100vw, 50vw" />
@@ -45,6 +45,7 @@ const large = kind === 'research';
 <style>
   .card {
     display: grid;
+    align-content: start;
     gap: 1rem;
     padding-block: 1.5rem;
     border-top: 1px solid var(--rule);

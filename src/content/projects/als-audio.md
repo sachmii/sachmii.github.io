@@ -1,8 +1,8 @@
 ---
 title: Listening for ALS
 summary: >-
-  Can short recordings of breathing and voice help screen for amyotrophic lateral sclerosis? An exploratory
-  machine-learning study on speech and non-speech audio.
+  Can short audio recordings, from speech to whistling, help screen for amyotrophic lateral sclerosis? An
+  exploratory machine-learning study.
 context: Clinical application project · TUM (minor in medicine)
 period: Apr – Aug 2025
 status: completed
@@ -11,8 +11,6 @@ order: 2
 tools: [Python, scikit-learn, openSMILE (eGeMAPS), wav2vec 2.0]
 illustration: audio
 links: []
-todo:
-  - "Can the dataset be named? Add it under Approach if yes."
 ---
 
 ## Problem
@@ -22,18 +20,21 @@ which makes audio interesting as a non-invasive digital biomarker for screening.
 
 ## Approach
 
-I compared two kinds of features: hand-crafted acoustic features (openSMILE, eGeMAPS) and embeddings from a
-pretrained speech model (wav2vec 2.0). On top, I trained and tuned classical classifiers (SVC, Random
-Forest, AdaBoost) with patient-independent splits, so that no person appears in both training and test
-data, and tuned hyperparameters on a separate development set.
+I compared two kinds of features on speech and non-speech recordings: hand-crafted acoustic features
+(openSMILE, eGeMAPS) and embeddings from a pretrained speech model (wav2vec 2.0). On top, I trained
+classical classifiers (SVC, Random Forest, AdaBoost). The splits were patient-independent, so no person
+appears in both training and test data, and hyperparameters were tuned on a separate development set.
 
 ## My role
 
-I selected the models and implemented the pipeline, experiments and analysis, and wrote the course
+I selected the models, implemented the pipeline, ran the experiments and analysis, and wrote the course
 research report.
 
 ## Result
 
-The best setup reached 79.8 % unweighted average recall on the held-out test set for a whistling task
-(SVC with RBF kernel on wav2vec 2.0 features). This is an exploratory result on a limited dataset, written
-up in an unpublished course report, not a clinical claim.
+The best result came from a non-speech task, whistling: 79.8 % unweighted average recall on the held-out
+test set, with an SVC (RBF kernel) on wav2vec 2.0 features. Unweighted average recall gives every class the
+same weight, regardless of how many recordings it has.
+
+The dataset was small and this was the best of several setups, so I read the number as a reason to look
+closer, not as a clinical claim. The report is unpublished.
